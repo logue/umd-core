@@ -3,7 +3,7 @@
 **最終更新**: 2026年9月9日
 
 このドキュメントは `.umd`・`.umdt`・`.umdx` の**ファイル形式**を定義します。  
-UMDパーサー（umd-core）の内部動作については [`architecture.md`](../architecture.md) を参照してください。
+UMDパーサー（umd-core）の内部動作については [`architecture.md`](../guide/architecture.md) を参照してください。
 
 ---
 

@@ -23,11 +23,11 @@
 - この文書から実装済み詳細は削除し、リンク参照に統一する。
 - 実装済み機能は以下に集約する。
   - [implemented-features.md](implemented-features.md)
-  - [umd-extensions.md](spec/umd-extensions.md)
-  - [plugin-system.md](spec/plugin-system.md)
-  - [media-tags.md](spec/media-tags.md)
-  - [table-features.md](spec/table-features.md)
-  - [basic-markdown-features.md](spec/basic-markdown-features.md)
+  - [umd-extensions.md](../spec/umd-extensions.md)
+  - [plugin-system.md](../spec/plugin-system.md)
+  - [media-tags.md](../spec/media-tags.md)
+  - [table-features.md](../spec/table-features.md)
+  - [basic-markdown-features.md](../spec/basic-markdown-features.md)
 
 ### 標準プラグイン書式の扱い
 
@@ -36,7 +36,7 @@
 - `@math(...)` / `&math(...)`
 - `@popover(...)` / `&popover(...)`
 
-これらの仕様は [umd-extensions.md](spec/umd-extensions.md) と [plugin-system.md](spec/plugin-system.md) を参照。
+これらの仕様は [umd-extensions.md](../spec/umd-extensions.md) と [plugin-system.md](../spec/plugin-system.md) を参照。
 
 ---
 
@@ -104,7 +104,7 @@
 > 📝 **検討中**
 
 - 仕様の互換性と既存実装への影響を確認しながら段階導入する。
-- 実装候補は [PLAN.md](../PLAN.md) の優先順位に従う。
+- 実装候補は [PLAN.md](../../../PLAN.md) の優先順位に従う。
 
 ---
 
@@ -128,7 +128,7 @@
 
 > 🚧 **将来構想**
 
-詳細仕様は [template-engine-spec.md](spec/template-engine-spec.md) を参照。
+詳細仕様は [template-engine-spec.md](../spec/template-engine-spec.md) を参照。
 
 ---
 
@@ -139,8 +139,8 @@
 - ラジオボタン: `( )`, `(x)`
 - トグルボタン: `< >`, `<x>`
 - 画像リンク: `[![alt](image)](link)`
-- 通常リンクの `integrity` 属性対応（SRI） — 画像/メディア側（`![alt](url){sha256-...}`、[spec/media-tags.md](spec/media-tags.md)参照）は実装済み。同構文を通常リンク（`[text](url)`）にも適用する仕様。詳細は[PLAN.md](../PLAN.md)を参照
-- 色パレットのカスタマイズ（配列によるオーバーライド） — `COLOR()`/`&color()`が受け付ける色名一覧を配列で差し替え可能にする仕様。デフォルトは現行のBootstrap6風16色パレット。Tailwind・Material Design風の色名指定も可能にする。HEX指定は既存の`allow_hex_colors`同様オプション扱いのままとし、UMDとしては非推奨。詳細は[PLAN.md](../PLAN.md)を参照
+- 通常リンクの `integrity` 属性対応（SRI） — 画像/メディア側（`![alt](url){sha256-...}`、[spec/media-tags.md](../spec/media-tags.md)参照）は実装済み。同構文を通常リンク（`[text](url)`）にも適用する仕様。詳細は[PLAN.md](../../../PLAN.md)を参照
+- 色パレットのカスタマイズ（配列によるオーバーライド） — `COLOR()`/`&color()`が受け付ける色名一覧を配列で差し替え可能にする仕様。デフォルトは現行のBootstrap6風16色パレット。Tailwind・Material Design風の色名指定も可能にする。HEX指定は既存の`allow_hex_colors`同様オプション扱いのままとし、UMDとしては非推奨。詳細は[PLAN.md](../../../PLAN.md)を参照
 
 ---
 

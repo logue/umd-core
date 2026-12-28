@@ -20,7 +20,7 @@ Universal Markdown が提供する基本 Markdown 機能の実装一覧です。
 > 標準CommonMarkでは `__text__` も `**text**` と同じ `<strong>` になりますが、
 > UMDでは「複数の書き方に同じ意味を持たせない」という設計方針により
 > `__text__` をDiscord風の下線（`<u>`）専用構文として再定義しています。
-> 詳細は [architecture.md の設計方針](../architecture.md#設計方針)を参照してください。
+> 詳細は [architecture.md の設計方針](../guide/architecture.md#設計方針)を参照してください。
 
 ## 見出しアンカー
 
@@ -47,21 +47,21 @@ Output: <h1 id="h-1">見出し１</h1>
 ```
 
 - ID として使える文字は英数字・`_`・`-` のみ
-- 詳細・制約は [runtime-features.md のカスタムヘッダーID](../runtime-features.md#カスタムヘッダーid)を参照
+- 詳細・制約は [runtime-features.md のカスタムヘッダーID](../guide/runtime-features.md#カスタムヘッダーid)を参照
 
 > [!WARNING]
 > 現在の実装はこの仕様通りに動作していません。常に `h-` プレフィックスが付き
 > （ユーザー指定の`{#custom-id}`にも適用されてしまう）、`id`は`<hN>`タグ自身
 > ではなく別途挿入される空の`<a>`要素に付与され、見出し内にインライン記法が
 > あるとアンカー自体が失われることもあります。既知の問題として
-> [known-issues.md](../known-issues.md#見出しid処理が設計意図と異なる未修正バグ)
+> [known-issues.md](../guide/known-issues.md#見出しid処理が設計意図と異なる未修正バグ)
 > に詳細を記載しています。
 
 ## コードブロック拡張
 
 コードブロックの詳細は以下を参照してください。
 
-- [../code-block-extensions.md](../code-block-extensions.md)
+- [../guide/code-block-extensions.md](../guide/code-block-extensions.md)
 
 主な機能:
 
