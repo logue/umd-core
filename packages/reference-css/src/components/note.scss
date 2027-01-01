@@ -27,20 +27,20 @@
  */
 
 :where(.umd-note) {
-  border-inline-start: 0.25rem solid;
-  border-radius: 0.25rem;
   margin-block: 1rem;
   padding: 0.75rem 1rem;
+  border-inline-start: 0.25rem solid;
+  border-radius: 0.25rem;
 }
 
 :where(.umd-note-title) {
-  font-weight: bold;
   margin-block-end: 0.25rem;
+  font-weight: bold;
 }
 
 :where(.umd-note-note) {
-  background-color: var(--umd-bg-blue);
   border-inline-start-color: var(--umd-color-blue);
+  background-color: var(--umd-bg-blue);
 }
 
 :where(.umd-note-note .umd-note-title) {
@@ -48,8 +48,8 @@
 }
 
 :where(.umd-note-tip) {
-  background-color: var(--umd-bg-green);
   border-inline-start-color: var(--umd-color-green);
+  background-color: var(--umd-bg-green);
 }
 
 :where(.umd-note-tip .umd-note-title) {
@@ -57,8 +57,8 @@
 }
 
 :where(.umd-note-important) {
-  background-color: var(--umd-bg-purple);
   border-inline-start-color: var(--umd-color-purple);
+  background-color: var(--umd-bg-purple);
 }
 
 :where(.umd-note-important .umd-note-title) {
@@ -66,8 +66,8 @@
 }
 
 :where(.umd-note-warning) {
-  background-color: var(--umd-bg-amber);
   border-inline-start-color: var(--umd-color-amber);
+  background-color: var(--umd-bg-amber);
 }
 
 :where(.umd-note-warning .umd-note-title) {
@@ -75,8 +75,8 @@
 }
 
 :where(.umd-note-caution) {
-  background-color: var(--umd-bg-red);
   border-inline-start-color: var(--umd-color-red);
+  background-color: var(--umd-bg-red);
 }
 
 :where(.umd-note-caution .umd-note-title) {
@@ -84,8 +84,8 @@
 }
 
 :where(.umd-note-must) {
-  background-color: var(--umd-bg-indigo);
   border-inline-start-color: var(--umd-color-indigo);
+  background-color: var(--umd-bg-indigo);
 }
 
 :where(.umd-note-must .umd-note-title) {
@@ -93,8 +93,8 @@
 }
 
 :where(.umd-note-recommend) {
-  background-color: var(--umd-bg-teal);
   border-inline-start-color: var(--umd-color-teal);
+  background-color: var(--umd-bg-teal);
 }
 
 :where(.umd-note-recommend .umd-note-title) {
@@ -102,8 +102,8 @@
 }
 
 :where(.umd-note-dont) {
-  background-color: var(--umd-bg-orange);
   border-inline-start-color: var(--umd-color-orange);
+  background-color: var(--umd-bg-orange);
 }
 
 :where(.umd-note-dont .umd-note-title) {
@@ -111,8 +111,8 @@
 }
 
 :where(.umd-note-never) {
-  background-color: var(--umd-bg-pink);
   border-inline-start-color: var(--umd-color-pink);
+  background-color: var(--umd-bg-pink);
 }
 
 :where(.umd-note-never .umd-note-title) {
@@ -120,8 +120,8 @@
 }
 
 :where(.umd-note-example) {
-  background-color: var(--umd-bg-gray);
   border-inline-start-color: var(--umd-color-gray);
+  background-color: var(--umd-bg-gray);
 }
 
 :where(.umd-note-example .umd-note-title) {

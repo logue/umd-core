@@ -1,7 +1,7 @@
 :where(.umd-code-block, pre) {
-  background-color: var(--umd-code-bg);
-  border: 1px solid var(--umd-border-color);
   overflow-x: auto;
+  border: 1px solid var(--umd-border-color);
+  background-color: var(--umd-code-bg);
 }
 
 :where(pre) {
@@ -13,12 +13,12 @@
 }
 
 :where(.umd-code-block figcaption, .umd-code-title) {
+  padding: 0.5rem 1rem;
   border-block-end: 1px solid var(--umd-border-color);
   color: var(--umd-muted-color);
-  padding: 0.5rem 1rem;
 }
 
 :where(.umd-error-deep-recursive) {
-  background-color: rgb(220 53 69 / 8%);
   outline: 2px dashed var(--umd-palette-red-500);
+  background-color: rgb(220 53 69 / 8%);
 }

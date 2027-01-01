@@ -28,9 +28,9 @@
 
 :where(.umd-list-table),
 :where(.umd-table) {
-  border-collapse: collapse;
   inline-size: 100%;
   margin-block-end: 1rem;
+  border-collapse: collapse;
 }
 
 :where(.umd-list-table th),

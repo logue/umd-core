@@ -1,7 +1,7 @@
 :where(.umd-blockquote) {
-  border-inline-start: 0.25rem solid var(--umd-border-color);
   margin-inline: 0;
   padding-inline: 1rem;
+  border-inline-start: 0.25rem solid var(--umd-border-color);
 }
 
 :where(.umd-spoiler) {
@@ -15,16 +15,16 @@
 }
 
 :where(.umd-color-swatch) {
-  border: 1px solid var(--umd-border-color);
   display: inline-block;
   height: 0.75em;
-  margin-inline-start: 0.35em;
-  vertical-align: middle;
   width: 0.75em;
+  margin-inline-start: 0.35em;
+  border: 1px solid var(--umd-border-color);
+  vertical-align: middle;
 }
 
 :where(.umd-idn-warning-icon) {
-  color: var(--umd-idn-warning-color);
   display: inline-block;
   margin-inline-start: 0.35em;
+  color: var(--umd-idn-warning-color);
 }
