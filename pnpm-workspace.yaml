@@ -7,13 +7,15 @@ packages:
 minimumReleaseAge: 0
 
 catalog:
-  rstack: ^0.10.3
+  rstack: ^0.11.0
 
 cargo:
   enabled: true
 
 # Dependency build scripts that are not needed here
 permissions:
+  '@c60/rspress':
+    skills: true
   '@carbon/colors':
     build: false
   '@carbon/feature-flags':
@@ -58,3 +60,12 @@ permissions:
     build: false
   '@parcel/watcher':
     build: false
+  '@rspress/core':
+    skills:
+      [
+        rspress-best-practices,
+        rspress-description-generator,
+        rspress-docs-generator
+      ]
+  rstack:
+    skills: true
