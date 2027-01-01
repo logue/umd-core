@@ -18,8 +18,8 @@ features:
     details: ブロックプラグイン・インラインプラグインによる柔軟な構文拡張。ホストアプリケーションが安全にプラグインを管理。
   - title: WASM対応
     details: WebAssemblyとしてビルド可能。ブラウザ・Node.js・Denoなど任意のJS環境で動作。
-  - title: DPUB-ARIA準拠
-    details: デジタル出版標準 DPUB-ARIA 1.1 に準拠した意味的マークアップ。アクセシビリティを重視した設計。
+  - title: DPUB-ARIA対応
+    details: コールアウトに DPUB-ARIA 1.1 のロールを付与。対応するロールは順次追加。
   - title: OKFフロントマター
-    details: Open Knowledge Format仕様に準拠したフロントマター。TSONによるタイプセーフなメタデータ記述。
+    details: Open Knowledge Format仕様に基づくメタデータを、YAMLまたはTOMLで記述。
 ---
