@@ -10,7 +10,7 @@
     "html",
     "wasm"
   ],
-  "homepage": "https://github.com/logue/umd-core",
+  "homepage": "https://logue.dev/umd-core/",
   "bugs": {
     "url": "https://github.com/logue/umd-core/issues"
   },
