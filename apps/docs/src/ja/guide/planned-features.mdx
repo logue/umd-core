@@ -1,0 +1,82 @@
+import { IconIndicator } from '@c60/rspress/theme';
+
+# 実装予定機能リファレンス
+
+**最終更新**: 2027年1月1日
+
+まだ使えない機能と、対応しない機能の一覧です。使える機能は[実装済み機能](implemented-features.mdx)を参照してください。
+
+## 一覧
+
+| 機能 | 構文 | 状態 |
+| --- | --- | --- |
+| [ダイアログ](#dialog-プラグイン) | `@dialog()` / `&dialog()` | <IconIndicator kind="pending" label="検討中" /> |
+| [ツールチップ](#hovertooltip-プラグイン) | `@hover()` / `&hover()` | <IconIndicator kind="pending" label="検討中" /> |
+| ラジオボタン | `( )` / `(x)` | <IconIndicator kind="pending" label="検討中" /> |
+| トグルボタン | `< >` / `<x>` | <IconIndicator kind="pending" label="検討中" /> |
+| オーバーライン | `^^text^^` | <IconIndicator kind="not-started" label="未実装" /> |
+| 上下の線 | `==text==` | <IconIndicator kind="not-started" label="未実装" /> |
+| 袋文字 | `&outline(fill, stroke){text};` | <IconIndicator kind="not-started" label="未実装" /> |
+| TSON形式のフロントマター | `***` | <IconIndicator kind="not-started" label="未実装" /> |
+| [テンプレートエンジン](../spec/template-engine-spec.mdx) | `.umdt` | <IconIndicator kind="not-started" label="未実装" /> |
+| インライン数式（`&math()` を使用） | `$...$` | <IconIndicator kind="failed" label="非対応" /> |
+| 絵文字ショートコード | `:smile:` | <IconIndicator kind="failed" label="非対応" /> |
+
+優先順位と検討の経緯は [PLAN.md](https://github.com/logue/umd-core/blob/master/PLAN.md) にあります。
+
+## 標準プラグインの案
+
+<IconIndicator kind="pending" label="検討中" />
+
+### Dialog プラグイン
+
+ブロック型:
+
+```umd
+@dialog(開く){{
+  # ダイアログタイトル
+  本文
+}}
+```
+
+インライン型:
+
+```umd
+&dialog(開く){本文};
+```
+
+出力イメージ:
+
+```html
+<button command="show-modal" commandfor="umd-dialog-xxxx">開く</button>
+<dialog id="umd-dialog-xxxx">本文</dialog>
+```
+
+### Hover/Tooltip プラグイン
+
+ブロック型:
+
+```umd
+@hover(対象){{
+  補足説明
+}}
+```
+
+インライン型:
+
+```umd
+&hover(補足){対象};
+```
+
+出力イメージ:
+
+```html
+<span aria-describedby="umd-hover-xxxx">対象</span>
+<div role="tooltip" id="umd-hover-xxxx" hidden>補足</div>
+```
+
+共通方針:
+
+- ID 生成は `umd-{type}-{uuid}` を採用
+- HTML 標準 API と ARIA を優先
+- フレームワーク非依存

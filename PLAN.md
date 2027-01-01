@@ -22,8 +22,8 @@
 
 - **[apps/docs/src/ja/index.md](apps/docs/src/ja/index.md)** - ドキュメント索引（入口）
 - **[apps/docs/src/ja/guide/architecture.md](apps/docs/src/ja/guide/architecture.md)** - システムアーキテクチャ、開発者ガイド、技術設計
-- **[apps/docs/src/ja/guide/implemented-features.md](apps/docs/src/ja/guide/implemented-features.md)** - 実装済み機能の完全リファレンス
-- **[apps/docs/src/ja/guide/planned-features.md](apps/docs/src/ja/guide/planned-features.md)** - 実装予定機能の詳細仕様
+- **[apps/docs/src/ja/guide/implemented-features.mdx](apps/docs/src/ja/guide/implemented-features.mdx)** - 実装済み機能の完全リファレンス
+- **[apps/docs/src/ja/guide/planned-features.mdx](apps/docs/src/ja/guide/planned-features.mdx)** - 実装予定機能の詳細仕様
 - **[apps/docs/src/ja/guide/adr.md](apps/docs/src/ja/guide/adr.md)** - システムや設計における重要な意思決定とその背景（「なぜその技術を選んだのか」）
 - **[CHANGELOG.md](CHANGELOG.md)** - 実装済みの変更履歴
 - **[README.md](README.md)** - プロジェクト概要とユーザー向けドキュメント
@@ -452,7 +452,7 @@ CSS 仕様に `vertical-align` の論理的代替が存在しないため、`V-`
 
 ## 仕様確定事項
 
-詳細は [apps/docs/src/ja/guide/planned-features.md](apps/docs/src/ja/guide/planned-features.md) を参照。実装済みの確定仕様（URL自動リンク・URLスキーム制限・文字サイズ記法・数式構文・フットノート・絵文字・改行タグ等）は各テーマ別ドキュメントに記載済みのためここでは省略。未実装のものは以下の通り：
+詳細は [apps/docs/src/ja/guide/planned-features.mdx](apps/docs/src/ja/guide/planned-features.mdx) を参照。実装済みの確定仕様（URL自動リンク・URLスキーム制限・文字サイズ記法・数式構文・フットノート・絵文字・改行タグ等）は各テーマ別ドキュメントに記載済みのためここでは省略。未実装のものは以下の通り：
 
 - ✅（仕様確定・未実装） **テキスト装飾記法**: `__text__` は実装済み（`<u>`）。以下は仕様確定のみで未実装
   - `^^text^^` → `<span>` オーバーライン（`^`は「上」のニーモニック、ASCII範囲内）

@@ -87,8 +87,8 @@ Rust crate の公開関連は以下を一次情報として扱う：
 ## ドキュメント体系
 
 - **[apps/docs/src/ja/guide/architecture.md](../apps/docs/src/ja/guide/architecture.md)** - システムアーキテクチャ、処理フロー、コンポーネント詳細、開発者ガイド
-- **[apps/docs/src/ja/guide/implemented-features.md](../apps/docs/src/ja/guide/implemented-features.md)** - 実装済み機能のリファレンス
-- **[apps/docs/src/ja/guide/planned-features.md](../apps/docs/src/ja/guide/planned-features.md)** - 実装予定機能の仕様
+- **[apps/docs/src/ja/guide/implemented-features.mdx](../apps/docs/src/ja/guide/implemented-features.mdx)** - 実装済み機能のリファレンス
+- **[apps/docs/src/ja/guide/planned-features.mdx](../apps/docs/src/ja/guide/planned-features.mdx)** - 実装予定機能の仕様
 - **[apps/docs/src/ja/guide/adr.md](../apps/docs/src/ja/guide/adr.md)** - システムや設計における重要な意思決定とその背景（「なぜその技術を選んだのか」）
 - **[PLAN.md](../PLAN.md)** - 未実装機能と実装計画
 - **[README.md](../README.md)** - プロジェクト概要とユーザー向けドキュメント

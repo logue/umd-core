@@ -381,7 +381,7 @@ UMD記法の `&bdi(ltr){content};`（必要に応じて `ltr` / `rtl`）を使�
 
 将来計画は以下の一次ドキュメントに集約します。
 
-- 未実装/提案: [planned-features.md](planned-features.md)
+- 未実装/提案: [planned-features.mdx](planned-features.mdx)
 - 実装計画・優先順位: [../PLAN.md](https://github.com/logue/umd-core/blob/master/PLAN.md)
 
 ---

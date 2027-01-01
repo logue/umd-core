@@ -1,0 +1,50 @@
+import { IconIndicator } from '@c60/rspress/theme';
+
+# 実装済み機能リファレンス
+
+**最終更新**: 2027年1月1日
+
+機能ごとの実装状況と、詳しい仕様へのリンクです。まだ使えない機能は[実装予定機能](planned-features.mdx)にまとめています。
+
+## 状態の見かた
+
+このサイトでは、機能の状態を次のアイコンで示します。
+
+| 状態 | 意味 |
+| --- | --- |
+| <IconIndicator kind="succeeded" label="実装済み" /> | 現在のパーサーで使えます |
+| <IconIndicator kind="incomplete" label="一部実装" /> | 一部だけ使えます。使えない部分は各ページに記載しています |
+| <IconIndicator kind="not-started" label="未実装" /> | 仕様や構想はありますが、まだ使えません |
+| <IconIndicator kind="pending" label="検討中" /> | 採用するかどうか、または仕様が決まっていません |
+| <IconIndicator kind="failed" label="非対応" /> | 対応する予定はありません |
+
+## 構文
+
+| 機能 | 状態 | 詳細 |
+| --- | --- | --- |
+| 基本Markdown（見出し・リスト・リンクなど） | <IconIndicator kind="succeeded" label="実装済み" /> | [基本Markdown機能](../spec/basic-markdown-features.md) |
+| コードブロック拡張 | <IconIndicator kind="succeeded" label="実装済み" /> | [コードブロック拡張](code-block-extensions.md) |
+| 文字と配置の装飾 | <IconIndicator kind="succeeded" label="実装済み" /> | [UMD拡張構文](../spec/umd-extensions.md) |
+| スポイラー | <IconIndicator kind="succeeded" label="実装済み" /> | [UMD拡張構文](../spec/umd-extensions.md) |
+| 定義リスト | <IconIndicator kind="succeeded" label="実装済み" /> | [UMD拡張構文](../spec/umd-extensions.md) |
+| ブロック引用・コールアウト | <IconIndicator kind="succeeded" label="実装済み" /> | [UMD拡張構文](../spec/umd-extensions.md) |
+| テーブル | <IconIndicator kind="succeeded" label="実装済み" /> | [テーブル機能](../spec/table-features.md) |
+| コメント | <IconIndicator kind="succeeded" label="実装済み" /> | [コメント構文](../spec/comment-syntax.md) |
+| プラグイン | <IconIndicator kind="succeeded" label="実装済み" /> | [プラグインシステム](../spec/plugin-system.md) |
+| 画像・動画・音声の自動判別 | <IconIndicator kind="succeeded" label="実装済み" /> | [メディアタグ](../spec/media-tags.mdx) |
+
+## 文書と出力
+
+| 機能 | 状態 | 詳細 |
+| --- | --- | --- |
+| 脚注 | <IconIndicator kind="succeeded" label="実装済み" /> | [実行時機能](runtime-features.md) |
+| フロントマター | <IconIndicator kind="incomplete" label="一部実装" /> | [ファイル形式](../spec/file-format.mdx#31-デリミタ) |
+| DPUB-ARIA | <IconIndicator kind="incomplete" label="一部実装" /> | [DPUB-ARIA対応仕様](../spec/dpub-aria.mdx) |
+| 入力の保護と出力の安全化 | <IconIndicator kind="succeeded" label="実装済み" /> | [セキュリティ仕様](security-features.mdx) |
+| テンプレートエンジン | <IconIndicator kind="not-started" label="未実装" /> | [テンプレートエンジン仕様](../spec/template-engine-spec.mdx) |
+
+## テスト
+
+```bash
+cargo build --verbose && cargo test --verbose
+```
