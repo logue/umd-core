@@ -249,7 +249,7 @@ HTML + フロントマター + 脚注
 | メディア | `media.rs` |
 
 仕様のテストは `crates/umd-core/tests/adr.rs` にあり、ADRのケース番号（T01など）と対応しています。
-`language-*` クラスを使ったハイライトや図の描画は、ホストの責務です（[code-block-extensions.md](code-block-extensions.md)）。
+`language-*` クラスを使ったハイライトや図の描画は、ホストの責務です（[コードブロック仕様](../spec/code-block-specification.md)）。
 
 ### プロジェクト固有の規約
 

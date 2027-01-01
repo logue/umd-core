@@ -109,7 +109,7 @@ inline notation is shorthand for them: `**text**` means `&strong(){text};`.
   blocks are now always emitted as plain `<figure class="umd-code-block"><pre><code
 class="language-*">...</code></pre></figure>`, regardless of language — including `mermaid`.
   Rendering and highlighting are host application (Layer 2/3) responsibilities; see
-  [code-block-extensions.md](apps/docs/src/ja/guide/code-block-extensions.md). Rationale: both were
+  [code-block-specification.md](apps/docs/src/ja/spec/code-block-specification.md). Rationale: both were
   native-only dependencies (they could never build for `wasm32`, so they were never actually
   part of the WASM binary despite earlier `PLAN.md` notes to the contrary) and represent
   domain-specific visual rendering that the 3-layer architecture places outside core
