@@ -18,6 +18,34 @@ export default define.doc({
         description: 'Universal Markdown (UMD) ドキュメント',
       },
     ],
+    socialLinks: [
+      {
+        icon: 'x',
+        mode: 'link',
+        content: 'https://x.com/logue256'
+      },
+      {
+        icon: 'github',
+        mode: 'link',
+        content: 'https://github.com/logue/umd-core'
+      },
+      {
+        icon: 'npm',
+        mode: 'link',
+        content: 'https://www.npmjs.com/package/universal-markdown'
+      },
+      /*
+      {
+        icon: 'crates',
+        mode: 'link',
+        content: 'https://crates.io/crates/umd'
+      }
+      */
+    ],
+    footer: {
+      message:
+        '<p>&copy; 2026-2027 by <a href="https://v.logue.dev">Logue</a>.<br />Licensed under the <a href="https://opensource.org/license/apache-2.0">Apache License, Version 2.0</a>.</p>'
+    }
   },
   markdown: {
     shiki: {

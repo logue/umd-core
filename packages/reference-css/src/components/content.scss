@@ -24,8 +24,8 @@
 }
 
 :where(.umd-idn-warning-link)::after {
-  content: '\26A0\FE0E' / 'Internationalized domain name';
   display: inline-block;
   margin-inline-start: 0.35em;
   color: var(--umd-idn-warning-color);
+  content: '\26A0\FE0E' / 'Internationalized domain name';
 }
