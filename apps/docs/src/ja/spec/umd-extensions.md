@@ -34,7 +34,7 @@ Universal Markdown 独自の構文拡張をまとめた仕様です。
 右から左に書く言語でも、"start"/"end"（または"block-start"/"block-end"）は
 自動的に反転しますが、`LEFT`/`TOP`のような物理名称は反転しないため、この
 表記に統一しています（CSS論理プロパティとの対応は
-[PLAN.md の「CSS 論理プロパティ方針」](https://github.com/logue/umd-core/blob/main/PLAN.md) 参照）。
+[PLAN.md の「CSS 論理プロパティ方針」](https://github.com/logue/umd-core/blob/master/PLAN.md) 参照）。
 
 配置だけの行（`CENTER:` など）は、次のブロックに適用されます。
 

@@ -8,10 +8,10 @@ hero:
   actions:
     - theme: brand
       text: はじめる
-      link: /ja/guide/
+      link: /guide/getting-started
     - theme: alt
       text: 仕様を読む
-      link: /ja/spec/
+      link: /spec/
 
 features:
   - title: 高拡張性プラグインシステム

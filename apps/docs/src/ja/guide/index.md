@@ -4,6 +4,7 @@ Universal Markdown の実装状況・機能説明・設計資料です。
 
 ## ドキュメント一覧
 
+- [はじめに](getting-started.md) — 導入方法と基本的な使い方
 - [アーキテクチャ](architecture.md) — システム設計・処理フロー・コンポーネント構成
 - [実装済み機能](implemented-features.md) — 実装済み機能の索引
 - [実装予定機能](planned-features.md) — 未実装・提案段階の機能
