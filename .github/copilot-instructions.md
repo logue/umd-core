@@ -2,7 +2,7 @@
 
 **最終更新**: 2026年3月3日
 
-AI駆動開発のためのクイックリファレンス。詳細は [docs/architecture.md](../docs/architecture.md) を参照してください。
+AI駆動開発のためのクイックリファレンス。詳細は [apps/docs/src/ja/guide/architecture.md](../apps/docs/src/ja/guide/architecture.md) を参照してください。
 
 ## 最初に読むべき内容
 
@@ -13,7 +13,7 @@ frontmatter抽出 → 前処理 → 競合保護 → サニタイズ → comrak�
 → 拡張機能 → フットノート抽出 → 後処理 → HTML出力
 ```
 
-**重要**: パイプラインの処理順序は変更するべからず。詳細は `docs/architecture.md` の「パイプライン処理順序」セクション参照。
+**重要**: パイプラインの処理順序は変更するべからず。詳細は `apps/docs/src/ja/guide/architecture.md` の「パイプライン処理順序」セクション参照。
 
 ## 何をどこで変更するか（クイックリファレンス）
 
@@ -28,7 +28,7 @@ frontmatter抽出 → 前処理 → 競合保護 → サニタイズ → comrak�
 | テーブル拡張                                     | `crates/umd-core/src/extensions/table/*`              | `crates/umd-core/examples/test_table_*.rs`       |
 | メディア自動検出                                 | `crates/umd-core/src/extensions/media.rs`             | `crates/umd-core/tests/rendering_integration.rs` |
 
-詳細は `docs/architecture.md` の「何をどこで変更するか」セクション参照。
+詳細は `apps/docs/src/ja/guide/architecture.md` の「何をどこで変更するか」セクション参照。
 
 ## プロジェクト規約（簡潔版）
 
@@ -40,14 +40,14 @@ frontmatter抽出 → 前処理 → 競合保護 → サニタイズ → comrak�
   - プラグイン出力: `<template class="umd-plugin">` (バックエンド側で実行)
   - Base URL: `ParserOptions.base_url` で opt-in
 
-詳細は `docs/architecture.md` の「プロジェクト固有の規約」セクション参照。
+詳細は `apps/docs/src/ja/guide/architecture.md` の「プロジェクト固有の規約」セクション参照。
 
 ## ワークフロー
 
 ### ドキュメント駆動
 
 1. `PLAN.md` を読んでタスク理解
-2. 新ルールは `docs/` に文書化（コード前に）
+2. 新ルールは `apps/docs/src/ja/` に文書化（コード前に）
 3. **完了定義**: コード + テストパス + 仕様更新
 
 ### ビルド・テスト
@@ -68,7 +68,7 @@ pnpm run build:dev  # 開発ビルド
 cargo run --example test_plugin_extended
 ```
 
-詳細は `docs/architecture.md` の「ビルド・テスト・デバッグワークフロー」セクション参照。
+詳細は `apps/docs/src/ja/guide/architecture.md` の「ビルド・テスト・デバッグワークフロー」セクション参照。
 
 ## crates.io公開ドキュメント運用
 
@@ -88,10 +88,10 @@ Rust crate の公開関連は以下を一次情報として扱う：
 
 ## ドキュメント体系
 
-- **[docs/architecture.md](../docs/architecture.md)** - システムアーキテクチャ、処理フロー、コンポーネント詳細、開発者ガイド
-- **[docs/implemented-features.md](../docs/implemented-features.md)** - 実装済み機能のリファレンス
-- **[docs/planned-features.md](../docs/planned-features.md)** - 実装予定機能の仕様
-- **[docs/adr.md](../docs/adr.md)** - システムや設計における重要な意思決定とその背景（「なぜその技術を選んだのか」）
+- **[apps/docs/src/ja/guide/architecture.md](../apps/docs/src/ja/guide/architecture.md)** - システムアーキテクチャ、処理フロー、コンポーネント詳細、開発者ガイド
+- **[apps/docs/src/ja/guide/implemented-features.md](../apps/docs/src/ja/guide/implemented-features.md)** - 実装済み機能のリファレンス
+- **[apps/docs/src/ja/guide/planned-features.md](../apps/docs/src/ja/guide/planned-features.md)** - 実装予定機能の仕様
+- **[apps/docs/src/ja/guide/adr.md](../apps/docs/src/ja/guide/adr.md)** - システムや設計における重要な意思決定とその背景（「なぜその技術を選んだのか」）
 - **[PLAN.md](../PLAN.md)** - 未実装機能と実装計画
 - **[README.md](../README.md)** - プロジェクト概要とユーザー向けドキュメント
 - **[PUBLISHING.md](../PUBLISHING.md)** - crates.io 公開手順

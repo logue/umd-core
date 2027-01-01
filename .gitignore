@@ -1,40 +1,62 @@
+# AI Agent local directories (DO NOT COMMIT)
+.agent/
+.agents/
+.claude/
+.cursor/
+.windsurf/
+
 # Dependencies
 node_modules/
-.claude/
 
 # Build / Cache
+.cache/
+.cargo/config.toml
+.data/
+.mf/
 .pnpm/crates/
-.rstack/
-!.rstack/hooks/
+**/.rstack/*
+!/.rstack/hooks/
+
+# Test Report
+coverage/
+playwright-report/
+reports/
+test-results/
+
+# Production / Build output
+target/
+vcpkg_installed/
+crates/app-core/gen/schemas/
+dist/
+# Generated from apps/docs (root only: apps/docs holds the sources)
+/docs/
 
 # Copied from the root by `prepack` when packing a package
 packages/*/LICENSE
 packages/universal-markdown/README.md
 
-# Build output
-dist/
-/docs/
-doc_build/
-target/
+# Environment
+# Machine-specific or secret values. The public app metadata is in app.env.
+.env
+.env.*
+!.env.example
 
-# Lockfiles / logs
+# Lockfiles
 *.lock
 !Cargo.lock
-*.log
 # pnpm-lock.yaml # as you need to commit this file for reproducible builds
 # pnpm-workspace.yaml # as you need to commit this file for reproducible builds
 
 # IDE
 .vscode/*
 !.vscode/extensions.json
+!.vscode/mcp.json
 !.vscode/settings.json
-.idea/
-
-# Test snapshots
-*.snap.new
 
 # Local
+/local
 .DS_Store
-Thumbs.db
 *.local
 *.log*
+*.seed
+Thumbs.db

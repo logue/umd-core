@@ -3,6 +3,8 @@ import { define } from 'rstack';
 
 export default define.doc({
   root: './src',
+  // Generated at the repository root and deployed by .github/workflows/docs.yml.
+  outDir: '../../docs',
   base: '/umd-core/',
   lang: 'ja',
   title: 'Universal Markdown',
@@ -25,11 +27,8 @@ export default define.doc({
     },
   },
   builderConfig: {
-    output: {
-      distPath: {
-        root: '../../docs',
-      },
-    },
+    // outDir is outside this package, so Rsbuild won't empty it on its own.
+    output: { cleanDistPath: true },
   },
   plugins: [pluginFullerene()],
 });

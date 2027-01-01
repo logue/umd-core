@@ -24,11 +24,11 @@
 
 このPLAN.mdは**実装状況とロードマップ**を記載しています。詳細は以下を参照：
 
-- **[docs/README.md](docs/README.md)** - ドキュメント索引（入口）
-- **[docs/architecture.md](docs/architecture.md)** - システムアーキテクチャ、開発者ガイド、技術設計
-- **[docs/implemented-features.md](docs/implemented-features.md)** - 実装済み機能の完全リファレンス
-- **[docs/planned-features.md](docs/planned-features.md)** - 実装予定機能の詳細仕様
-- **[docs/adr.md](docs/adr.md)** - システムや設計における重要な意思決定とその背景（「なぜその技術を選んだのか」）
+- **[apps/docs/src/ja/index.md](apps/docs/src/ja/index.md)** - ドキュメント索引（入口）
+- **[apps/docs/src/ja/guide/architecture.md](apps/docs/src/ja/guide/architecture.md)** - システムアーキテクチャ、開発者ガイド、技術設計
+- **[apps/docs/src/ja/guide/implemented-features.md](apps/docs/src/ja/guide/implemented-features.md)** - 実装済み機能の完全リファレンス
+- **[apps/docs/src/ja/guide/planned-features.md](apps/docs/src/ja/guide/planned-features.md)** - 実装予定機能の詳細仕様
+- **[apps/docs/src/ja/guide/adr.md](apps/docs/src/ja/guide/adr.md)** - システムや設計における重要な意思決定とその背景（「なぜその技術を選んだのか」）
 - **[README.md](README.md)** - プロジェクト概要とユーザー向けドキュメント
 
 ---
@@ -51,7 +51,7 @@
 - ✅ インラインコード色サンプル（HEX/RGB/RGBA/HSL/HSLA）
 - ✅ セキュリティ対策完備（XSS/URL sanitization）
 - ✅ ブロック型プラグイン書式の拡張（`::: 記法`）
-- ✅ プラグイン記法（`&`/`@`）のネスト・保護処理をバランス括弧スキャン方式に刷新（2026年9月。ネスト時のマーカー破損・引数中の`)`でマッチ失敗するバグを修正。詳細はCHANGELOG.mdと[docs/known-issues.md](docs/known-issues.md)の「プラグイン構文の深いネスト・content/argsの扱い」参照）
+- ✅ プラグイン記法（`&`/`@`）のネスト・保護処理をバランス括弧スキャン方式に刷新（2026年9月。ネスト時のマーカー破損・引数中の`)`でマッチ失敗するバグを修正。詳細はCHANGELOG.mdと[apps/docs/src/ja/guide/known-issues.md](apps/docs/src/ja/guide/known-issues.md)の「プラグイン構文の深いネスト・content/argsの扱い」参照）
 
 ### 🚧 進行中
 
@@ -68,13 +68,13 @@
 - 🔮 挿入・削除記法（`{+ +}` / `{- -}`）の追加
 - 🔮 パーサーレベルの定義（チャット運用時、コメント運用時、ドキュメント作成時）
 - 🔮 色パレットのカスタマイズ対応（配列によるオーバーライド） — デフォルトは現行のBootstrap6風16色パレット（`decoration_values.rs`の`COLOR_NAMES`）。配列で色名一覧を上書きできるようにし、Tailwind・Material Design風の色名指定も可能にする。HEX指定は現状通りオプション（`allow_hex_colors`）のままとし、UMDとしては非推奨
-- 🔮 リンクの `integrity` 属性対応（SRI） — 画像/メディア側（`![alt](url){sha256-...}`）は実装済み（[docs/spec/media-tags.md](docs/spec/media-tags.md)参照）。通常リンク（`[text](url)`）への同構文の適用は未実装で、現状の`{}`解析はレンダリング後の`<img>`タグに対する正規表現後処理のため、リンク側への適用にはAST操作ベースへの作り直しに近い規模の変更が必要
+- 🔮 リンクの `integrity` 属性対応（SRI） — 画像/メディア側（`![alt](url){sha256-...}`）は実装済み（[apps/docs/src/ja/spec/media-tags.md](apps/docs/src/ja/spec/media-tags.md)参照）。通常リンク（`[text](url)`）への同構文の適用は未実装で、現状の`{}`解析はレンダリング後の`<img>`タグに対する正規表現後処理のため、リンク側への適用にはAST操作ベースへの作り直しに近い規模の変更が必要
 - 🔮 フロントマターのTSON対応（区切り文字 `***`）
 - 🔮 ボトムマター仕様策定
 - 🔮 AAプラグイン（決め打ちフォント指定によるアスキーアート表示、例: MS Pゴシック）— 文字幅依存が強くリファレンスCSS/コアの責務にできないためプラグインとして分離
-- ⏸️（現時点では対応しない） プラグイン構文内の脚注参照（`&color(){content[^1]};`等） — 制限事項として[docs/known-issues.md](docs/known-issues.md)に明記済み。comrakの単一パス制約に起因する問題で、comrakへのパッチに近い実装コストが必要なため今は見送り。長期的にcomrak依存を外す/forkする実装に移行する際に再評価する。理由・検討経緯は下記「標準インラインプラグインのcontentへのMarkdown解釈適用」を参照
-- 🐛（既知の問題・未修正） カスタムヘッダーID（`# Title {#custom-id}`）の実装が設計意図と異なる — `crates/umd-core/src/extensions/conflict_resolver.rs` のID注入処理は、(1) `id`を`<hN>`タグ自体ではなく別途挿入する空の`<a>`要素に付与、(2) ユーザー指定IDにも常に`h-`プレフィックスを付与（本来は自動採番時のみのはず）、(3) 見出し内にインライン記法（`**強調**`・リンク等）があると正規表現がマッチせずアンカー自体が失われる、(4) その際「マッチ回数」を見出し番号カウンターに使っているため後続見出しの採番までずれる、という4つの問題を抱える。詳細・回避策は[docs/known-issues.md](docs/known-issues.md)の「見出しID処理が設計意図と異なる」を参照。根本修正には id を `<hN>` タグ自体に注入する実装への変更、カスタムID時のプレフィックス省略、見出しカウンターの出現順ベース化が必要
-- 🔮 標準インラインプラグインのcontentへのMarkdown解釈適用（長期課題） — `&color(red){text**bold**here};`のような入力で、現状`content`はcomrakのインライン解析を一切通らず生テキストとして展開されるため、太字・斜体・リンク・脚注参照等が機能しない。本来は`**text**`の派生として同様に振る舞うことが望ましいが、解決には現行の「テキストマーカーで保護→文字列置換で復元」という設計をAST操作ベースへ作り直す規模の変更が必要（comrakへのパッチに近い実装コストが見込まれ、費用対効果が低いため現時点では着手しない）。詳細・具体例は[docs/known-issues.md](docs/known-issues.md)の「プラグイン構文の深いネスト・content/argsの扱い」参照（2026年9月のネスト破損バグ修正とは別の、独立した制限）
+- ⏸️（現時点では対応しない） プラグイン構文内の脚注参照（`&color(){content[^1]};`等） — 制限事項として[apps/docs/src/ja/guide/known-issues.md](apps/docs/src/ja/guide/known-issues.md)に明記済み。comrakの単一パス制約に起因する問題で、comrakへのパッチに近い実装コストが必要なため今は見送り。長期的にcomrak依存を外す/forkする実装に移行する際に再評価する。理由・検討経緯は下記「標準インラインプラグインのcontentへのMarkdown解釈適用」を参照
+- 🐛（既知の問題・未修正） カスタムヘッダーID（`# Title {#custom-id}`）の実装が設計意図と異なる — `crates/umd-core/src/extensions/conflict_resolver.rs` のID注入処理は、(1) `id`を`<hN>`タグ自体ではなく別途挿入する空の`<a>`要素に付与、(2) ユーザー指定IDにも常に`h-`プレフィックスを付与（本来は自動採番時のみのはず）、(3) 見出し内にインライン記法（`**強調**`・リンク等）があると正規表現がマッチせずアンカー自体が失われる、(4) その際「マッチ回数」を見出し番号カウンターに使っているため後続見出しの採番までずれる、という4つの問題を抱える。詳細・回避策は[apps/docs/src/ja/guide/known-issues.md](apps/docs/src/ja/guide/known-issues.md)の「見出しID処理が設計意図と異なる」を参照。根本修正には id を `<hN>` タグ自体に注入する実装への変更、カスタムID時のプレフィックス省略、見出しカウンターの出現順ベース化が必要
+- 🔮 標準インラインプラグインのcontentへのMarkdown解釈適用（長期課題） — `&color(red){text**bold**here};`のような入力で、現状`content`はcomrakのインライン解析を一切通らず生テキストとして展開されるため、太字・斜体・リンク・脚注参照等が機能しない。本来は`**text**`の派生として同様に振る舞うことが望ましいが、解決には現行の「テキストマーカーで保護→文字列置換で復元」という設計をAST操作ベースへ作り直す規模の変更が必要（comrakへのパッチに近い実装コストが見込まれ、費用対効果が低いため現時点では着手しない）。詳細・具体例は[apps/docs/src/ja/guide/known-issues.md](apps/docs/src/ja/guide/known-issues.md)の「プラグイン構文の深いネスト・content/argsの扱い」参照（2026年9月のネスト破損バグ修正とは別の、独立した制限）
 - 🔮 `expand()`二次スイープの正規表現も「最初の閉じ括弧で止まる」設計のままで、2段以上content内にネストした標準プラグインは完全には展開されない（長期課題） — 上記のバランス括弧スキャン方式への刷新は`protect_inline_plugins`/`protect_block_plugins`（保護フェーズ）のみが対象で、`inline.rs`の二次スイープ（`prepare`/`expand`、1段ネストのみ救済する仕組み）自身が使う`INLINE_COLOR`等の個別正規表現は今回の修正対象に含めていない。2026年9月の修正でマーカー破損（出力自体の壊れ）は解消したが、2段以上ネストした場合は内側の`&function(...)...;`が実HTMLに展開されず生テキストのまま残る、という形で制限が残る（詳細は上記docs/known-issues.mdの同項目参照）。ブロックプラグインには二次スイープの仕組み自体がないため、`{{content}}`内のネストは常にこの状態。根本解決は上記のAST操作ベースの再設計と合わせて行うのが妥当
 
 ---
@@ -231,7 +231,7 @@ CommonMark の `~~strikethrough~~` を廃止し、テキスト装飾記法を再
 - [ ] テーブル`COLOR()`・インライン`&color()`双方で同じオーバーライド設定を共有することの確認
 - [ ] デフォルト値（Bootstrap6風16色）のドキュメント明記、HEX非推奨の注記追加
 - [ ] テスト suite 追加
-- [ ] ドキュメント更新（`docs/spec/inline-plugins.md`・`docs/spec/table-features.md`）
+- [ ] ドキュメント更新（`apps/docs/src/ja/spec/inline-plugins.md`・`apps/docs/src/ja/spec/table-features.md`）
 
 ---
 
@@ -239,7 +239,7 @@ CommonMark の `~~strikethrough~~` を廃止し、テキスト装飾記法を再
 
 ### 概要（リンクの `integrity` 属性）
 
-Subresource Integrity (SRI) 相当のハッシュ検証を通常リンクにも付与するための属性拡張です。画像・メディア（`![alt](url)`）側は`{}`構文（[docs/spec/media-tags.md](docs/spec/media-tags.md)参照）で実装済みですが、通常リンク（`[text](url)`）側は未実装です。
+Subresource Integrity (SRI) 相当のハッシュ検証を通常リンクにも付与するための属性拡張です。画像・メディア（`![alt](url)`）側は`{}`構文（[apps/docs/src/ja/spec/media-tags.md](apps/docs/src/ja/spec/media-tags.md)参照）で実装済みですが、通常リンク（`[text](url)`）側は未実装です。
 
 ```umd
 [リンク](url){sha256-x9y8z7...}
@@ -255,7 +255,7 @@ umd-core自体はハッシュ値の検証を行いません。機密性の高い
 
 ### 基本ルール（リンクの `integrity` 属性）
 
-1. 構文は画像・メディア側と同一とする（`sha256-`/`sha384-`/`sha512-`で始まるトークンを整合性ハッシュとして扱う、[docs/spec/media-tags.md](docs/spec/media-tags.md)の「拡張パラメータ（`{}`構文）」参照）
+1. 構文は画像・メディア側と同一とする（`sha256-`/`sha384-`/`sha512-`で始まるトークンを整合性ハッシュとして扱う、[apps/docs/src/ja/spec/media-tags.md](apps/docs/src/ja/spec/media-tags.md)の「拡張パラメータ（`{}`構文）」参照）
 2. 複数のハッシュを指定可能（スペース区切りで`integrity`属性へ結合）
 3. 出力HTMLでは`integrity`属性としてそのまま付与する。`crossorigin`属性は付与しない（画像・メディア側の実装と同様）
 4. 値のフォーマット検証（Base64判定・実際のハッシュ照合）は行わない。あくまでホスト側が検証するための受け渡しに徹する
@@ -267,7 +267,7 @@ umd-core自体はハッシュ値の検証を行いません。機密性の高い
 - [ ] 通常リンク（`[text](url)`）向けの`{}`属性パーサ実装 — 現状の画像側実装はレンダリング後の`<img>`タグに対する正規表現後処理のため、コメント保護・プラグイン記法との衝突を避けるにはAST操作ベースへの作り直しに近い規模の変更が必要
 - [ ] HTML出力時の`integrity`属性付与
 - [ ] テスト suite 追加
-- [ ] ドキュメント更新（`docs/spec/media-tags.md`もしくは新規ドキュメントへ集約）
+- [ ] ドキュメント更新（`apps/docs/src/ja/spec/media-tags.md`もしくは新規ドキュメントへ集約）
 
 ---
 
@@ -339,7 +339,7 @@ umd-core自体はハッシュ値の検証を行いません。機密性の高い
 用途に応じてファイル拡張子を使い分ける案です。UMDパーサー自体は文字列を入力とするため拡張子を直接判定しませんが、エディタやビルドツールがファイルを開かずに種別を判別できるようにするための命名規約です。
 
 - `.umd`: 通常のUMDドキュメント
-- `.umdt`: テンプレートエンジンモード（[docs/spec/template-engine-spec.md](docs/spec/template-engine-spec.md)、フロントマターの`is_template: true`と併用）で使うファイルの命名規約。`.ts`/`.tsx`、`.md`/`.mdx`と同じ「拡張子+1文字」の慣習に合わせ、`.umd`とソート時に隣接するよう`umdt`（`tumd`ではなく）を採用
+- `.umdt`: テンプレートエンジンモード（[apps/docs/src/ja/spec/template-engine-spec.md](apps/docs/src/ja/spec/template-engine-spec.md)、フロントマターの`is_template: true`と併用）で使うファイルの命名規約。`.ts`/`.tsx`、`.md`/`.mdx`と同じ「拡張子+1文字」の慣習に合わせ、`.umd`とソート時に隣接するよう`umdt`（`tumd`ではなく）を採用
 - `.umdx`: 画像等バイナリアセットを同梱したパッケージ形式（アイデア段階、仕様未確定）。`docx`/`xlsx`/`pptx`同様、ZIPで`.umd`本文とアセットファイルを束ねる形を想定。想定用途はアプリケーション組み込みマニュアルをこのWASMパーサーとWebViewで表示するケースで、コアパーサーの契約（文字列→HTML）自体は変えず、別レイヤー（展開ツール）がZIPを解いて本文だけをパーサーに渡す構成を想定
 
 ### 検討事項（拡張子）
@@ -356,7 +356,7 @@ umd-core自体はハッシュ値の検証を行いません。機密性の高い
 
 外部フレームワークのユーティリティクラス依存を除去し、CSS Layer（`@layer`）を使ったUMD独自のリファレンスCSSへ移行済みです。
 
-> クラス名の旧→新対応（`d-block` → `umd-block` 等、2026年8月実施済み）は移行完了済みのため本書からは削除。現行のクラス名は [docs/architecture.md](docs/architecture.md)・[docs/spec/umd-extensions.md](docs/spec/umd-extensions.md)・[docs/spec/table-features.md](docs/spec/table-features.md)・[docs/spec/media-tags.md](docs/spec/media-tags.md)・`scss/` を参照。
+> クラス名の旧→新対応（`d-block` → `umd-block` 等、2026年8月実施済み）は移行完了済みのため本書からは削除。現行のクラス名は [apps/docs/src/ja/guide/architecture.md](apps/docs/src/ja/guide/architecture.md)・[apps/docs/src/ja/spec/umd-extensions.md](apps/docs/src/ja/spec/umd-extensions.md)・[apps/docs/src/ja/spec/table-features.md](apps/docs/src/ja/spec/table-features.md)・[apps/docs/src/ja/spec/media-tags.md](apps/docs/src/ja/spec/media-tags.md)・`scss/` を参照。
 
 ### 基本ルール（リファレンスCSS）
 
@@ -417,7 +417,7 @@ CSS 仕様に `vertical-align` の論理的代替が存在しないため、`V-`
 
 ### 実装計画（リファレンスCSS）残タスク
 
-> クラス名改名・リファレンスCSS実装・色/サイズ系プラグインの整理・テーブルセル揃えの改称・`apply_block_placement`の論理名統一は完了済み。詳細は [docs/architecture.md](docs/architecture.md)・[docs/spec/plugin-system.md](docs/spec/plugin-system.md)・[docs/spec/inline-plugins.md](docs/spec/inline-plugins.md)・[docs/spec/table-features.md](docs/spec/table-features.md) を参照。
+> クラス名改名・リファレンスCSS実装・色/サイズ系プラグインの整理・テーブルセル揃えの改称・`apply_block_placement`の論理名統一は完了済み。詳細は [apps/docs/src/ja/guide/architecture.md](apps/docs/src/ja/guide/architecture.md)・[apps/docs/src/ja/spec/plugin-system.md](apps/docs/src/ja/spec/plugin-system.md)・[apps/docs/src/ja/spec/inline-plugins.md](apps/docs/src/ja/spec/inline-plugins.md)・[apps/docs/src/ja/spec/table-features.md](apps/docs/src/ja/spec/table-features.md) を参照。
 
 - [x] **UMDテーブルのセル装飾 `COLOR()`/`SIZE()` を`decoration_values.rs`へ移行**（`src/extensions/table/umd/decorations.rs`）: 独自実装の`is_bootstrap_color`/`get_bootstrap_size_class`を削除し、`&color()`/`&size()`と共有の`map_color_value_with_options`/`map_font_size_value`を使用するよう変更。出力クラスは`text-{color}`/`bg-{color}`/`fs-*`から`umd-color-*`/`umd-bg-*`/`umd-text-size-*`へ、パレットも16色に統一。適用先はこれまで通りセル自体（`<td>`/`<th>`、`cell.classes`/`cell.styles`）のまま変更なし。`allow_hex_colors`/`allow_custom_font_size`オプションも`ParserOptions`から`preprocess_conflicts`→`extract_umd_tables`→`parse_table`→`parse_cell_content`まで貫通させ、`&color()`/`&size()`と同じ挙動に統一（セル内容中の`項目&color(red){New!};`のようなネスト`&color()`との共存もテスト済み）
 - [x] 既存テスト（`bootstrap_integration.rs` 等）の移行方針検討 — `bootstrap_integration.rs`を`tests/rendering_integration.rs`へリネーム（`examples/test_bootstrap_integration.rs`も`examples/test_reference_css.rs`へ）。ファイル名・個別テスト関数名・コメントに残っていた「Bootstrap」表記をUMD独自のumd-\*クラス前提の名称へ統一（2026年9月）
@@ -491,7 +491,7 @@ CSS 仕様に `vertical-align` の論理的代替が存在しないため、`V-`
 #### ドキュメント体系の統一
 
 - `.github/copilot-instructions.md` を簡潔なリファレンスに再設計
-- `docs/architecture.md` に開発者向けガイドを統合
+- `apps/docs/src/ja/guide/architecture.md` に開発者向けガイドを統合
 - 重複情報を排除し、単一の情報源を確立
 
 ### 2026年2月20日-24日
@@ -605,7 +605,7 @@ coreの責務ではなくなったためこのロードマップの対象外（�
 
 ## 仕様確定事項
 
-詳細は [docs/planned-features.md](docs/planned-features.md) を参照。実装済みの確定仕様（URL自動リンク・URLスキーム制限・文字サイズ記法・数式構文・フットノート・絵文字・改行タグ等）は各テーマ別ドキュメントに記載済みのためここでは省略。未実装のものは以下の通り：
+詳細は [apps/docs/src/ja/guide/planned-features.md](apps/docs/src/ja/guide/planned-features.md) を参照。実装済みの確定仕様（URL自動リンク・URLスキーム制限・文字サイズ記法・数式構文・フットノート・絵文字・改行タグ等）は各テーマ別ドキュメントに記載済みのためここでは省略。未実装のものは以下の通り：
 
 - ✅（仕様確定・未実装） **テキスト装飾記法**: `__text__` は実装済み（`<u>`）。以下は仕様確定のみで未実装
   - `^^text^^` → `<span>` オーバーライン（`^`は「上」のニーモニック、ASCII範囲内）

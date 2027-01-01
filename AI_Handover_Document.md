@@ -1,6 +1,6 @@
 # Universal Markdown (UMD) Core - AI引き継ぎドキュメント
 
-> **注意**: この文書は引き継ぎ時点のスナップショットです。最新仕様・処理順序は [docs/README.md](docs/README.md) と [docs/architecture.md](docs/architecture.md) を参照してください。
+> **注意**: この文書は引き継ぎ時点のスナップショットです。最新仕様・処理順序は [apps/docs/src/ja/index.md](apps/docs/src/ja/index.md) と [apps/docs/src/ja/guide/architecture.md](apps/docs/src/ja/guide/architecture.md) を参照してください。
 
 **作成日**: 2026年2月16日  
 **最終更新**: 2026年2月18日  
@@ -368,9 +368,9 @@ fn custom_plugin(args: &str, content: &str) -> String {
 ## 関連ドキュメント
 
 - **[README.md](README.md)**: プロジェクト概要と使用例
-- **[docs/implemented-features.md](docs/implemented-features.md)**: 実装済み機能詳細
-- **[docs/architecture.md](docs/architecture.md)**: 技術アーキテクチャ
-- **[docs/planned-features.md](docs/planned-features.md)**: 計画機能
+- **[apps/docs/src/ja/guide/implemented-features.md](apps/docs/src/ja/guide/implemented-features.md)**: 実装済み機能詳細
+- **[apps/docs/src/ja/guide/architecture.md](apps/docs/src/ja/guide/architecture.md)**: 技術アーキテクチャ
+- **[apps/docs/src/ja/guide/planned-features.md](apps/docs/src/ja/guide/planned-features.md)**: 計画機能
 - **[PLAN.md](PLAN.md)**: 開発計画と仕様変更履歴
 - **[WASM_BUILD.md](WASM_BUILD.md)**: WASMビルド手順
 

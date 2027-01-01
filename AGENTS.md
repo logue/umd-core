@@ -16,7 +16,8 @@ This project is a mono-repo template combining a TypeScript frontend/base infras
 - `crates/umd-core`: the Rust crate (published to crates.io as `umd`), with its tests and examples.
 - `packages/universal-markdown`: the npm package. Its build compiles the crate to Wasm and bundles the reference CSS.
 - `packages/reference-css`: the reference stylesheet (Sass, private package).
-- `apps/docs`: the documentation site.
+- `apps/docs`: the documentation site. Edit the sources in `apps/docs/src`.
+- `docs`: generated from `apps/docs` and ignored by Git. Never edit or commit it. GitHub Actions builds and deploys it to GitHub Pages on every push to `master`.
 - The repository root holds only workspace manifests and repository-wide checks. Build configs live in each package.
 
 ---
