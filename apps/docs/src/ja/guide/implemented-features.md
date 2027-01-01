@@ -26,11 +26,11 @@
 - 基本Markdown機能: [basic-markdown-features.md](../spec/basic-markdown-features.md)
 - UMD拡張構文: [umd-extensions.md](../spec/umd-extensions.md)
 - コメント構文: [comment-syntax.md](../spec/comment-syntax.md)
-- メディアタグ・自動検出: [media-tags.md](../spec/media-tags.md)
+- メディアタグ・自動検出: [media-tags.mdx](../spec/media-tags.mdx)
 - プラグインシステム: [plugin-system.md](../spec/plugin-system.md)
 - テーブル機能: [table-features.md](../spec/table-features.md)
 - 実行時機能（フロントマター・脚注・出力）: [runtime-features.md](runtime-features.md)
-- セキュリティ仕様: [security-features.md](security-features.md)
+- セキュリティ仕様: [security-features.mdx](security-features.mdx)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## メディアファイル自動検出
 
-実装済み。詳細は [media-tags.md](../spec/media-tags.md) を参照してください。
+実装済み。詳細は [media-tags.mdx](../spec/media-tags.mdx) を参照してください。
 
 ## Spoiler機能
 
@@ -80,7 +80,7 @@
 
 ## セキュリティ
 
-実装済み。詳細は [security-features.md](security-features.md) を参照してください。
+実装済み。詳細は [security-features.mdx](security-features.mdx) を参照してください。
 
 ## Step 6: 高度なUMD機能
 

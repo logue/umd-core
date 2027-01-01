@@ -8,7 +8,7 @@ Universal Markdown の各種仕様ドキュメントです。
 - [プラグインシステム](plugin-system.md)
 - [ブロック型プラグイン](block-plugins.md)
 - [インライン型プラグイン](inline-plugins.md)
-- [メディアタグ](media-tags.md)
+- [メディアタグ](media-tags.mdx)
 - [テーブル機能](table-features.md)
 - [コードブロック仕様](code-block-specification.md)
 - [コメント構文](comment-syntax.md)

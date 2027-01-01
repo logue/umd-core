@@ -93,7 +93,7 @@ GFM Alert 風の `> [!TYPE]` ブロック引用を、`<aside class="umd-note umd
 （`packages/reference-css/src/components/note.scss` は配色のみを担当）。
 
 アイコンの既定値・差し替え方法・Iconify スクリプトの埋め込み要否については
-[media-tags.md の `icons` オプション](media-tags.md#icons)を参照してください
+[media-tags.mdx の `icons` オプション](media-tags.mdx#icons)を参照してください
 （`ParserOptions.icons` は媒体アイコンとノートアイコンの両方をまとめて設定します）。
 
 ## Step 6: 高度なUMD機能

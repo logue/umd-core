@@ -294,7 +294,7 @@ CommonMark の `~~strikethrough~~` を廃止し、テキスト装飾記法を再
 
 外部フレームワークのユーティリティクラス依存を除去し、CSS Layer（`@layer`）を使ったUMD独自のリファレンスCSSへ移行済みです。
 
-> クラス名の旧→新対応（`d-block` → `umd-block` 等、2026年8月実施済み）は移行完了済みのため本書からは削除。現行のクラス名は [apps/docs/src/ja/guide/architecture.md](apps/docs/src/ja/guide/architecture.md)・[apps/docs/src/ja/spec/umd-extensions.md](apps/docs/src/ja/spec/umd-extensions.md)・[apps/docs/src/ja/spec/table-features.md](apps/docs/src/ja/spec/table-features.md)・[apps/docs/src/ja/spec/media-tags.md](apps/docs/src/ja/spec/media-tags.md)・`scss/` を参照。
+> クラス名の旧→新対応（`d-block` → `umd-block` 等、2026年8月実施済み）は移行完了済みのため本書からは削除。現行のクラス名は [apps/docs/src/ja/guide/architecture.md](apps/docs/src/ja/guide/architecture.md)・[apps/docs/src/ja/spec/umd-extensions.md](apps/docs/src/ja/spec/umd-extensions.md)・[apps/docs/src/ja/spec/table-features.md](apps/docs/src/ja/spec/table-features.md)・[apps/docs/src/ja/spec/media-tags.mdx](apps/docs/src/ja/spec/media-tags.mdx)・`scss/` を参照。
 
 ### 基本ルール（リファレンスCSS）
 

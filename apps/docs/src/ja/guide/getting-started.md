@@ -56,7 +56,7 @@ const html = parse('[Guide](/docs)', JSON.stringify({ baseUrl: '/app' }));
 ## スタイルとアイコン
 
 - 参照CSSは `universal-markdown/umd-reference.css` です。詳細は[リファレンスCSS](../spec/reference-css.md)にあります。
-- アイコンは既定で `<iconify-icon>` を出力します。表示には、ホスト側でIconifyのスクリプトを読み込む必要があります。別のアイコンへの変更は[`icons` オプション](../spec/media-tags.md#icons)で行います。
+- アイコンは既定で `<iconify-icon>` を出力します。表示には、ホスト側でIconifyのスクリプトを読み込む必要があります。別のアイコンへの変更は[`icons` オプション](../spec/media-tags.mdx#icons)で行います。
 - コードの色付けは行いません。`language-*` クラスを使ってホスト側で処理します。詳細は[コードブロック拡張](code-block-extensions.md)にあります。
 
 ## 動作環境

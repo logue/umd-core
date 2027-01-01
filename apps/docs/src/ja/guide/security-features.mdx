@@ -1,3 +1,5 @@
+import { IconIndicator } from '@c60/rspress/theme';
+
 # セキュリティ仕様
 
 **最終更新**: 2027年1月1日
@@ -22,8 +24,10 @@ ASCII制御文字とBiDi制御文字は残ります。その場合の安全性�
 
 ## URL Sanitization
 
-- `javascript:` と `vbscript:`: 常に拒否
-- `data:`、`blob:`、`file:`: 既定で拒否。`allowed_schemes` で許可できる
+| スキーム | 扱い | 変更方法 |
+| --- | --- | --- |
+| `javascript:`、`vbscript:` | <IconIndicator kind="failed" label="常に拒否" /> | 変更できない |
+| `data:`、`blob:`、`file:` | <IconIndicator kind="caution-minor" label="既定で拒否" /> | `allowed_schemes` で許可できる |
 
 拒否したリンクとメディアは、元の記述を文字として出力します。
 大文字と小文字は区別しません。

@@ -1,6 +1,8 @@
+import { IconIndicator } from '@c60/rspress/theme';
+
 # メディアタグ自動検出
 
-**最終更新**: 2026年8月23日
+**最終更新**: 2027年1月1日
 
 画像記法 `![alt](url)` から、拡張子ベースでメディア HTML に変換する仕様です。
 
@@ -177,10 +179,10 @@
 
 | メディア種別 | サイズ             | SRI（`<source>`） | SRI（`<a download>`） |
 | ------------ | ------------------ | ----------------- | --------------------- |
-| 動画         | `<video>` に付加   | ✅                | ✅                    |
-| 音声         | `<audio>` に付加   | ✅                | ✅                    |
-| 画像         | `<picture>` に付加 | ✅                | —                     |
-| ダウンロード | `<a>` に付加       | —                 | ✅                    |
+| 動画         | `<video>` に付加   | <IconIndicator kind="succeeded" label="対応" />                | <IconIndicator kind="succeeded" label="対応" />                    |
+| 音声         | `<audio>` に付加   | <IconIndicator kind="succeeded" label="対応" />                | <IconIndicator kind="succeeded" label="対応" />                    |
+| 画像         | `<picture>` に付加 | <IconIndicator kind="succeeded" label="対応" />                | <IconIndicator kind="undefined" label="対象外" />                     |
+| ダウンロード | `<a>` に付加       | <IconIndicator kind="undefined" label="対象外" />                 | <IconIndicator kind="succeeded" label="対応" />                    |
 
 ### 不正トークンの扱い
 
