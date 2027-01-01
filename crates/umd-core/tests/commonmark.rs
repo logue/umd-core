@@ -20,7 +20,7 @@ fn test_commonmark_headings() {
 
     for (input, tag, text) in cases {
         let html = parse_to_html(input, &ParserOptions::default());
-        // comrak adds anchor IDs, so just check for tag and content
+        // Headings carry an id.
         assert!(
             html.contains(&format!("<{}", tag)) && html.contains(text),
             "Input: {}\nExpected: <{}>{}</{}>\\nGot: {}",
@@ -136,7 +136,7 @@ fn test_commonmark_ordered_lists() {
 fn test_commonmark_blockquotes() {
     let input = "> # Foo\n> bar\n> baz";
     let html = parse_to_html(input, &ParserOptions::default());
-    assert!(html.contains("<blockquote>"));
+    assert!(html.contains("<blockquote class=\"umd-blockquote\">"));
     assert!(html.contains("<h1") && html.contains("Foo"));
     assert!(html.contains("bar"));
 }
@@ -183,7 +183,7 @@ fn test_commonmark_autolinks() {
 fn test_gfm_tables() {
     let input = "| foo | bar |\n| --- | --- |\n| baz | bim |";
     let html = parse_to_html(input, &ParserOptions::default());
-    assert!(html.contains("<table>"));
+    assert!(html.contains("<table class=\"umd-list-table\">"));
     assert!(html.contains("<th>foo</th>"));
     assert!(html.contains("<td>baz</td>"));
 }
@@ -235,13 +235,13 @@ fn main() {}
 
     let html = parse_to_html(input, &ParserOptions::default());
 
-    // Check that we have basic structure (comrak adds anchor IDs)
+    // Check that we have basic structure (headings carry an id)
     assert!(html.contains("<h1") && html.contains("Heading"));
     assert!(html.contains("<strong>paragraph</strong>"));
     assert!(html.contains("<em>emphasis</em>"));
     assert!(html.contains("<ul>"));
     assert!(html.contains("<ol>"));
-    assert!(html.contains("<blockquote>"));
+    assert!(html.contains("<blockquote class=\"umd-blockquote\">"));
     assert!(html.contains("<a href=\"https://example.com\">"));
     assert!(html.contains("<code>inline code</code>"));
     assert!(html.contains("fn main() {}"));

@@ -6,13 +6,56 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+The parser was rewritten on the basis of the design decision record
+(`apps/docs/src/ja/guide/adr.md`). Plugin calls are now the foundation of the language, and Markdown's
+inline notation is shorthand for them: `**text**` means `&strong(){text};`.
+
+### Added
+
+- Standard inline plugins `strong`, `em`, `b`, `i`, `u`, `s` and `del`.
+- Markdown, footnotes and other plugins work inside the content of standard plugins.
+- `@detail(summary, open){{ … }}` outputs `<details>`.
+- `key=value` arguments, quoted arguments and omitted arguments (`&color(,red){text};`).
+- `black` and `white` as colors, with `umd-color-*` and `umd-bg-*` classes in the reference CSS.
+- `ParserOptions.colors`, `sizes` and `allowed_schemes`. They and `allow_bidi_in_code_blocks` are also
+  available in JavaScript.
+- `integrity` on links: `[text](url){sha256-…}`.
+- Link destinations may contain spaces.
+
 ### Changed
 
+- **Breaking:** block plugins are output with the class `umd-block-plugin` instead of `umd-plugin-block`.
+- **Breaking:** the heading `id` is on the heading element instead of an inserted `<a class="anchor">`.
+  Headings without an explicit id get `h{level}-{number}`. `[text](#foo)` finds `{#foo}`, which is output
+  as `h-foo`.
+- **Breaking:** HTML tags in the source are shown as text instead of being replaced by a comment.
+- **Breaking:** indented text is no longer a code block. Use fences.
+- **Breaking:** a link with a forbidden scheme is output as its source text instead of an empty link.
+  `blob:` is forbidden by default.
+- **Breaking:** IDN links only get the class `umd-idn-warning-link`. The `data-idn-warning` attribute and
+  the icon element were removed; the reference CSS shows the icon.
+- **Breaking:** the nesting limit counts block plugins and Markdown shorthand too.
+- **Breaking:** `:::name(args)` is not a plugin. Write `:::name args`.
+- **Breaking:** ASCII control characters are removed inside code blocks too, unless
+  `allow_bidi_in_code_blocks` is enabled.
+- **Breaking:** the module `umd::extensions` was removed. `umd::extensions::media` is now `umd::media`.
+- The WebAssembly file is about 70% smaller (1.56 MB to 0.46 MB). comrak, regex, ammonia, maud, base64,
+  once_cell and unicode-segmentation are no longer dependencies.
+- Inline `&popover` uses `<span popover>`, which is valid inside a paragraph.
 - Reorganized the repository: the crate is now in `crates/umd-core`, the npm package in
   `packages/universal-markdown` and the reference CSS in `packages/reference-css`. `build.sh` was
   replaced by `pnpm run build`.
 - The npm package keeps its built files in `dist/`. Its exported paths are unchanged.
-- Updated comrak to 1.5 and maud to 0.28. The minimum Rust version is now 1.100.1.
+- The minimum Rust version is now 1.100.1.
+
+### Fixed
+
+- Markdown inside decorated lines (`CENTER: **text**`) and nested plugins was not converted.
+- Indeterminate tasks (`- [-]`) output an internal marker.
+- Alerts (`> [!NOTE]`) with several blocks were not converted.
+- Heading ids were lost or assigned to the wrong heading.
+- Cell spans: wrong `colspan` and `rowspan`, and an extra empty cell at the end of each row.
+- Block elements were output inside `<p>`.
 
 ## [0.2.0] - 2026-09-10
 

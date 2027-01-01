@@ -60,18 +60,6 @@ fn test_base_url_preserves_external_urls() {
 }
 
 #[test]
-fn test_base_url_with_single_quotes() {
-    // apply_base_url_to_links handles single-quoted attributes defensively
-    // (e.g. developer-supplied Icons HTML, or other raw-HTML postprocessing
-    // inputs) — exercised directly here rather than through parse(), since
-    // literal HTML in markdown *source* is correctly neutralized by comrak's
-    // render.unsafe = false and never reaches this rewriter as real HTML.
-    let html = r#"<a href='/docs'>Docs</a>"#;
-    let result = umd::extensions::conflict_resolver::apply_base_url_to_links(html, "/app");
-    assert!(result.contains(r#"href='/app/docs'"#));
-}
-
-#[test]
 fn test_base_url_none() {
     let input = "[docs](/docs)";
     let opts = ParserOptions::default();
@@ -101,8 +89,6 @@ fn test_idn_external_link_adds_warning_marker() {
     let result = parse_with_frontmatter_opts(input, &opts);
     assert!(result.html.contains("国際化ドメイン"));
     assert!(result.html.contains(r#"class="umd-idn-warning-link""#));
-    assert!(result.html.contains(r#"data-idn-warning="true""#));
-    assert!(result.html.contains(r#"class="umd-idn-warning-icon""#));
 }
 
 #[test]
@@ -112,7 +98,6 @@ fn test_ascii_external_link_has_no_warning_marker() {
 
     let result = parse_with_frontmatter_opts(input, &opts);
     assert!(!result.html.contains("umd-idn-warning-link"));
-    assert!(!result.html.contains("data-idn-warning"));
 }
 
 #[test]
@@ -124,5 +109,4 @@ fn test_relative_link_has_no_warning_marker() {
     let result = parse_with_frontmatter_opts(input, &opts);
     assert!(result.html.contains(r#"href="/app/docs""#));
     assert!(!result.html.contains("umd-idn-warning-link"));
-    assert!(!result.html.contains("data-idn-warning"));
 }

@@ -1,6 +1,6 @@
 # コメント構文
 
-**最終更新**: 2026年5月18日
+**最終更新**: 2027年1月1日
 
 Universal Markdown のコメント除去仕様です。
 
@@ -8,8 +8,7 @@ Universal Markdown のコメント除去仕様です。
 
 コメントは Markdown パース前の前処理で除去されます。
 
-- 実装: `crates/umd-core/src/extensions/preprocessor.rs` (`remove_comments`)
-- 実行位置: `crates/umd-core/src/extensions/conflict_resolver.rs` の前処理フロー内
+- 実装: `crates/umd-core/src/syntax/source.rs` (`remove_comments`)
 - 主なテスト: `crates/umd-core/tests/comments.rs`
 
 ## サポート構文
@@ -72,7 +71,7 @@ fn main() {}
 
 - 複数行コメントのネストはサポートしません（最初の `*/` で閉じます）。
 - コメント除去は構文レベルの前処理であり、最終的な HTML サニタイズとは別工程です。
-- 空行は Markdown 構造維持のため可能な限り保持します。
+- コメントだけの行は、改行ごと取り除きます。前後の行は同じ段落になります。
 
 ## 最小例
 
@@ -87,6 +86,6 @@ fn main() {}
 出力:
 
 ```html
-<h1>見出し</h1>
+<h1 id="h1-1">見出し</h1>
 <p>本文</p>
 ```

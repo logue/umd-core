@@ -64,20 +64,19 @@ Minimum requirements:
 ### Advanced Features
 
 - ✅ **UMD Backward Compatibility**: Legacy PHP implementation syntax support
-- ✅ **Block Quotes**: UMD format `> ... <` + Markdown `>` prefix
 - ✅ **Discord-style Spoilers**: `||hidden text||` syntax
 - ✅ **Underline & Emphasis Variants**: Both semantic (`**bold**`, `*italic*`) and visual (`''bold''`, `'''italic'''`)
 
 ### Security
 
 - ✅ **XSS Protection**: Input HTML fully escaped, user input never directly embedded
-- ✅ **URL Sanitization**: Blocks dangerous schemes (`javascript:`, `data:`, `vbscript:`, `file:`)
+- ✅ **URL Sanitization**: `javascript:` and `vbscript:` are never linked; `data:`, `blob:` and `file:` only when allowed with `allowed_schemes`
 - ✅ **Invisible Character Sanitization**: Removes disallowed invisible blank-like chars (`U+200B`, `U+200C`, `U+200D`, `U+FEFF`, `U+3164`) and BiDi control chars (`U+202A`-`U+202E`, `U+2066`-`U+2069`) from text/URL input
-- ✅ **ASCII Control Character Removal**: Strips C0 control characters (`U+0000`–`U+001F` except TAB/LF/CR) and DEL (`U+007F`) from non-code-block regions of the source. Content inside fenced code blocks (` ``` ` / `~~~`) is exempt. Plugin content is the **plugin author's responsibility** to sanitize.
+- ✅ **ASCII Control Character Removal**: Strips C0 control characters (`U+0000`–`U+001F` except TAB/LF/CR) and DEL (`U+007F`), also inside fenced code blocks unless `allow_bidi_in_code_blocks` is set.
 - ✅ **Allowed Blank Characters**: Only half-width space (`U+0020`) and full-width space (`U+3000`) are preserved
-- ✅ **Safe Link Handling**: `<URL>` explicit markup only (bare URLs not auto-linked)
-- ✅ **IDN Visual Warning**: External `http/https` links with non-ASCII or punycode hosts get a warning marker (`class="umd-idn-warning-link"`, `data-idn-warning="true"`) and an inline warning icon
-- ✅ **Inline Nesting Depth Limit**: Inline decoration functions (`&color()`, `&size()`, `&ruby()`, etc.) are limited in nesting depth (default: 5). Over-limit blocks are not expanded and are wrapped in `<span class="umd-error-deep-recursive">` for visual identification. Plugin names (`&fn()`) are **not** counted toward the limit.
+- ✅ **Safe Link Handling**: A refused link is output as its source text
+- ✅ **IDN Visual Warning**: External `http/https` links with non-ASCII or punycode hosts get `class="umd-idn-warning-link"`
+- ✅ **Nesting Depth Limit**: Standard plugins, including Markdown shorthand, nest up to 5 levels by default. A deeper call is output as its source in `<span class="umd-error-deep-recursive">`.
 
 Example CSS (minimal):
 
@@ -86,7 +85,8 @@ a.umd-idn-warning-link {
   text-decoration-thickness: 2px;
 }
 
-.umd-idn-warning-icon {
+.umd-idn-warning-link::after {
+  content: '\26A0';
   display: inline-block;
   margin-left: 0.35em;
   font-size: 0.9em;
@@ -171,7 +171,7 @@ fn main() {
     let input = "# Hello World\n\nThis is **bold** text.";
     let html = parse(input);
     println!("{}", html);
-    // Output: <h1>Hello World</h1><p>This is <strong>bold</strong> text.</p>
+    // Output: <h1 id="h1-1">Hello World</h1><p>This is <strong>bold</strong> text.</p>
 }
 ```
 
@@ -367,11 +367,11 @@ code .inline-code-color {
 Output (example):
 
 ```html
-<template class="umd-plugin umd-plugin-badge">
+<template class="umd-plugin umd-plugin-inline umd-plugin-badge">
   <data value="0">primary</data>
   New
 </template>
-<template class="umd-plugin umd-plugin-card">
+<template class="umd-plugin umd-block-plugin umd-plugin-card">
   <data value="0">info</data>
   **Markdown** content
 </template>
@@ -467,67 +467,35 @@ CENTER:
 ## Architecture Overview
 
 ```text
-Input Text
-    ↓
-[Frontmatter Extractor] ← Extract YAML/TOML metadata
-    ↓
-[Nested Blocks Preprocess] ← Normalize list-item nested blocks
-    ↓
-[Tasklist Preprocess]   ← Convert indeterminate markers
-    ↓
-[Underline Preprocess]  ← Protect Discord-style __text__
-    ↓
-[Conflict Resolver]     ← Protect UMD syntax with markers
-    ↓
-[HTML Sanitizer]        ← Escape user input, preserve entities
-    ↓
-[comrak Parser]         ← CommonMark + GFM AST generation
-    ↓
-[Underline Postprocess] ← Restore <u> tags
-    ↓
-[UMD Extensions]        ← Apply inline/block decorations, plugins, tables, media
-    ↓
-[Footnotes Extractor]   ← Split body HTML and footnotes section
-    ↓
-Output: HTML + Frontmatter + Footnotes
+Source
+  ↓ frontmatter.rs        Split off YAML/TOML metadata
+  ↓ syntax/source.rs      Remove forbidden characters and comments
+  ↓ syntax/block.rs       Parse blocks
+  ↓ syntax/inline.rs      Parse inline content; shorthand becomes plugin calls
+  ↓ render.rs             Write HTML
+HTML + Frontmatter + Footnotes
 ```
+
+Markdown's inline notation is shorthand for standard plugins: `**text**` means `&strong(){text};`. Both
+go through the same table in `standard.rs`.
 
 ### Key Components
 
-- **[crates/umd-core/src/lib.rs](crates/umd-core/src/lib.rs)** - Main entry point (`parse()`, `parse_with_frontmatter()`)
-- **[crates/umd-core/src/parser.rs](crates/umd-core/src/parser.rs)** - CommonMark + GFM parsing (comrak wrapper)
-- **[crates/umd-core/src/sanitizer.rs](crates/umd-core/src/sanitizer.rs)** - HTML escaping & XSS protection
-- **[crates/umd-core/src/frontmatter.rs](crates/umd-core/src/frontmatter.rs)** - YAML/TOML metadata extraction
-- **[crates/umd-core/src/extensions/](crates/umd-core/src/extensions/)** - UMD syntax implementations
-  - `conflict_resolver.rs` - Marker-based pre/post-processing
-  - `block_decorations.rs` - COLOR, SIZE, alignment prefixes
-  - `inline_decorations.rs` - Semantic element functions
-  - `plugins.rs` - Plugin rendering system
-  - `table/` - Table parsing & decoration
-  - `media.rs` - Media auto-detection
+- **[lib.rs](crates/umd-core/src/lib.rs)** - Entry points (`parse()`, `parse_with_frontmatter()`)
+- **[parser.rs](crates/umd-core/src/parser.rs)** - `ParserOptions`
+- **[standard.rs](crates/umd-core/src/standard.rs)** - Standard plugins and shorthand
+- **[syntax/](crates/umd-core/src/syntax)** - Parser
+- **[render.rs](crates/umd-core/src/render.rs)** - HTML output
+- **[media.rs](crates/umd-core/src/media.rs)** - Media auto-detection
 
 ---
 
 ## Test Coverage
 
-**358 tests passing** (plus 15 doc tests) ✅
-
-```text
-243 unit tests (core modules)
- 47 CSS class / HTML output integration tests (crates/umd-core/tests/rendering_integration.rs)
- 21 conflict resolution tests (syntax collision handling)
- 18 commonmark compliance tests (specification adherence)
- 14 comment syntax tests
- 11 base URL resolution tests
-  3 bidi code block option tests
-  1 semantic integration test
-```
-
-> Note: `crates/umd-core/tests/rendering_integration.rs` was named `bootstrap_integration.rs`
-> until 2026-09 — a holdover from when UMD's decoration/utility classes were
-> modeled on Bootstrap 5's naming. It only asserts UMD's own `umd-*`
-> reference-CSS classes and has no Bootstrap dependency; it was renamed to
-> match.
+- `tests/adr.rs`: the cases of the [design decision record](apps/docs/src/ja/guide/adr.md)
+- `tests/rendering_integration.rs`: CSS classes and HTML output
+- `tests/commonmark.rs`, `tests/conflict_resolution.rs`, `tests/comments.rs`, `tests/base_url.rs`
+- Unit tests and doc tests in each module
 
 Run tests:
 
@@ -540,11 +508,8 @@ cargo test --test rendering_integration   # CSS class / HTML output tests only
 
 ## Performance
 
-- **Small documents** (1KB): < 1ms
-- **Medium documents** (10KB): < 10ms
-- **Large documents** (100KB): < 100ms
-
-(Benchmarks on modern hardware)
+Processing time is proportional to the input size, also for unclosed or deeply nested constructs. A 5.3 MB
+synthetic document takes about 0.4 seconds in a native release build on Apple Silicon.
 
 ---
 
@@ -555,17 +520,17 @@ cargo test --test rendering_integration   # CSS class / HTML output tests only
 - ✅ **Invisible Character Removal**: `U+200B`, `U+200C`, `U+200D`, `U+FEFF`, `U+3164`, `U+202A`-`U+202E`, and `U+2066`-`U+2069` are removed during sanitization
 - ✅ **Allowed Spaces Policy**: Only `U+0020` (half-width space) and `U+3000` (full-width space) are treated as allowed blank characters
 - ✅ **Directional Text Guidance**: For BiDi presentation, use UMD syntax (`&bdi(text);`, `&bdo(ltr){text};`, `&bdo(rtl){text};`) instead of raw BiDi control characters
-- ✅ **Homograph Visual Warning**: External `http/https` links with non-ASCII or punycode hosts are marked with IDN warning attributes and icon (visual warning, not blocked)
-- ✅ **ASCII Control Character Removal**: C0 controls (except TAB/LF/CR) and DEL are stripped from document text. Content inside fenced code blocks is exempt.
+- ✅ **Homograph Visual Warning**: External `http/https` links with non-ASCII or punycode hosts are marked with a class (visual warning, not blocked)
+- ✅ **ASCII Control Character Removal**: C0 controls (except TAB/LF/CR) and DEL are stripped.
 - ✅ **Plugin Safety**: Plugins output to `<template>` for server-side processing (no direct HTML execution). Plugin content sanitization is the **plugin author's responsibility**.
-- ✅ **Inline Nesting Depth Limit**: Protects against deeply-nested inline decoration abuse. Over-limit blocks are rendered as `<span class="umd-error-deep-recursive">` (unprocessed, escaped). Default limit is 5; configurable via `maxInlineNesting` option (recommended: 3–5).
+- ✅ **Nesting Depth Limit**: Default 5; configurable via `maxInlineNesting`.
 - ⚠️ **XSS Risk Mitigation**: Recommend server-side validation of plugin content before rendering
 
 ---
 
 ## Compatibility
 
-- **Rust**: 1.93.1+ (Edition 2024)
+- **Rust**: 1.100.1+ (Edition 2024)
 - **WASM**: wasm32-unknown-unknown target
 - **Node.js**: Via WASM bindings
 - **Browser**: Chrome, Firefox, Safari, Edge (ES2020+)
@@ -574,11 +539,8 @@ cargo test --test rendering_integration   # CSS class / HTML output tests only
 
 ## Built With
 
-- **comrak** 0.52.0 - CommonMark + GFM parser
-- **ammonia** 4.1.2 - HTML sanitization
-- **maud** 0.27.0 - Type-safe HTML generation
-- **regex** 1.12.3 - Pattern matching
-- **wasm-bindgen** 0.2.120 - WASM integration
+- **math-core** - LaTeX to MathML
+- **wasm-bindgen** - WASM integration
 
 ---
 

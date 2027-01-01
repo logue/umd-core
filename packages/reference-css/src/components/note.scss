@@ -4,7 +4,7 @@
  * Syntax: > [!NOTE] ... (GFM-alert-style blockquote), rendered as
  *   <aside class="umd-note umd-note-{type}"><p class="umd-note-title">
  *     {Icon} {Label}</p><p>{content}</p></aside>
- * by the Rust parser (crates/umd-core/src/extensions/conflict_resolver.rs). <aside> rather
+ * by the Rust parser (crates/umd-core/src/render.rs). <aside> rather
  * than <div> — this is tangential commentary, not a live alert, so it
  * doesn't borrow Bootstrap's .alert markup or role="alert".
  *

@@ -1,6 +1,6 @@
 # UMD拡張構文
 
-**最終更新**: 2026年5月18日
+**最終更新**: 2027年1月1日
 
 Universal Markdown 独自の構文拡張をまとめた仕様です。
 
@@ -17,8 +17,6 @@ Universal Markdown 独自の構文拡張をまとめた仕様です。
   - `&spoiler{...};`
 - 定義リスト
   - `:term|definition`
-- UMD ブロック引用
-  - `> ... <`
 
 ## ブロック装飾プレフィックス
 
@@ -38,11 +36,13 @@ Universal Markdown 独自の構文拡張をまとめた仕様です。
 表記に統一しています（CSS論理プロパティとの対応は
 [PLAN.md の「CSS 論理プロパティ方針」](https://github.com/logue/umd-core/blob/main/PLAN.md) 参照）。
 
-なお、テーブル/プラグインをブロック単位で配置する記法
-（`END:`/`CENTER:`などの直後に表やプラグインを続ける書き方。詳細は
-[table-features.md](table-features.md)）は、この一覧とは別の実装
-（`block_decorations.rs`の`apply_block_placement`）ですが、`START`/`CENTER`/`END`/`JUSTIFY`
-という同じ論理方向の記法に統一済みです（旧`LEFT`/`RIGHT`はエイリアスなしで非対応）。
+配置だけの行（`CENTER:` など）は、次のブロックに適用されます。
+
+| 次のブロック | 付くクラス |
+| ------------ | ---------- |
+| 表・コードブロック・標準外プラグイン・画像 | `umd-block-*` |
+| 標準プラグイン・リスト・引用など | `umd-block-*` を持つ `<div>` で囲む |
+| 段落 | `umd-start` など |
 
 ## インライン装飾関数
 
@@ -52,11 +52,12 @@ Universal Markdown 独自の構文拡張をまとめた仕様です。
 
 ## ネスト深度制限
 
-インライン装飾関数の再帰展開には上限があります。
+標準プラグインの入れ子には上限があります。ブロックとインラインを合わせて数え、`**` などの糖衣構文も1階層です。
 
 - 設定: `ParserOptions.max_inline_nesting`
-- 既定値: `Some(5)`
-- 超過時: 該当部分をエラー表示クラスで無効化
+- 既定値: `Some(5)`（`None` または `Some(0)` では、安全のための固定の上限だけが働きます）
+- 超過時: 元の記述を `<span class="umd-error-deep-recursive">` に入れます
+- 引数が不正で中身だけになったプラグインは数えません
 
 ## ノート / コールアウトブロック
 
@@ -103,24 +104,20 @@ GFM Alert 風の `> [!TYPE]` ブロック引用を、`<aside class="umd-note umd
 - Popover
   - `&popover(...)`
   - `@popover(...)`
-- ネストブロック補正（リスト直下のブロック要素）
+- リスト項目の直後にある、字下げのない表・コード・引用・プラグインは、その項目に含まれる
 - タスクリスト拡張（`[-]` の indeterminate）
 - カスタムリンク属性（`{#id .class}`）
 
 ## 実装の主担当
 
-- `crates/umd-core/src/extensions/inline/notation.rs`（`%%text%%`、`||text||`、`__text__`）
-- `crates/umd-core/src/extensions/plugins/inline.rs`（`&math`/`&popover`を含む標準インライン
-  プラグイン、`&function()`の保護・復元）
-- `crates/umd-core/src/extensions/plugins/block.rs`（`@math`/`@popover`を含む標準ブロック
-  プラグイン）
-- `crates/umd-core/src/extensions/block_decoration.rs`（`COLOR()`/`SIZE()`/`TRUNCATE:`）
-- `crates/umd-core/src/extensions/alignment.rs`（`START`/`CENTER`/`END`/`JUSTIFY`等の配置）
-- `crates/umd-core/src/extensions/conflict_resolver.rs`
-- `crates/umd-core/src/extensions/nested_blocks.rs`
+- `crates/umd-core/src/standard.rs`（標準プラグインと糖衣構文）
+- `crates/umd-core/src/decoration.rs`（色・サイズ・配置）
+- `crates/umd-core/src/syntax/block.rs`
+- `crates/umd-core/src/render.rs`
 
 ## 主なテスト
 
+- `crates/umd-core/tests/adr.rs`
 - `crates/umd-core/tests/rendering_integration.rs`
 - `crates/umd-core/tests/conflict_resolution.rs`
 - `crates/umd-core/tests/test_semantic_integration.rs`

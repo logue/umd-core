@@ -3,6 +3,14 @@
 use umd::parse_with_frontmatter;
 
 #[test]
+fn test_comment_delimiters_on_their_own_lines() {
+    assert_eq!(
+        umd::parse("before\n/*\nhidden\n*/\nafter"),
+        "<p>before\nafter</p>"
+    );
+}
+
+#[test]
 fn test_single_line_comment_whole_line() {
     let input = "// この行はコメント\n通常のテキスト";
     let result = parse_with_frontmatter(input);

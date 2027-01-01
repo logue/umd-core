@@ -1,20 +1,17 @@
 # インライン型プラグイン（実装済み）
 
-**最終更新**: 2026年7月9日
+**最終更新**: 2027年1月1日
 
-この文書は、UMD で現在実装済みの「インライン型プラグイン」形式を、Markdown の構文シュガーとは分けて一覧化したものです。
-
-> ここで扱うのは `&...` で始まる明示的なプラグイン構文です。`**hoge**` や `__hoge__` のような Markdown 系のシンタックスシュガーは含めません。
+インライン型の標準プラグインの一覧です。Markdown記法との対応は [plugin-system.md](plugin-system.md) を参照してください。
 
 以下に挙げる関数はすべて「標準プラグイン」（ビルトインとして認識され、汎用の
-`<template class="umd-plugin-{name}">` へのフォールバックを経由せず、直接
+`<template class="umd-plugin umd-plugin-inline umd-plugin-{name}">` へのフォールバックを経由せず、直接
 セマンティックなHTMLを出力する）です。ブロック型の標準プラグイン
 （`@math` / `@popover` / `@clear` / `@detail`。[plugin-system.md](plugin-system.md)参照）
-のインライン版にあたる位置づけで、実装は `crates/umd-core/src/extensions/plugins/inline.rs`
-の `convert_standard_inline_plugin_to_html`（および `argsonly`/`noargs` 版）
-に一箇所に集約されています。
+のインライン版にあたり、実装は `crates/umd-core/src/standard.rs` にあります。
+中身はMarkdownとして解釈します。
 これら以外の未知の関数名は標準プラグインではないため、汎用の
-`<template class="umd-plugin-{name}">` にフォールバックします。
+`<template class="umd-plugin umd-plugin-inline umd-plugin-{name}">` にフォールバックします。
 
 ## 主要な構文
 
@@ -22,11 +19,19 @@
 
 - `&color(fg,bg){text};`
   - 文字色・背景色を指定するインライン装飾です。
-  - `fg` / `bg` はUMDの色名（`umd-color-*`/`umd-bg-*`）または HEX 形式（要`allow_hex_colors`）を受け付けます。
+  - キー名は `text`（文字色）と `bg`（背景色）です。`&color(,bg){text};` のように文字色を省略できます。
+  - 色名（`umd-color-*`/`umd-bg-*`）または HEX 形式（要`allow_hex_colors`）を受け付けます。色名は `ParserOptions.colors` で変更できます。
+  - 既定の色名: `black` `white` `blue` `indigo` `violet` `purple` `pink` `red` `orange` `amber` `yellow` `lime` `green` `teal` `cyan` `brown` `gray` `pewter`
+  - 一覧にない色名を指定すると、中身だけを出力します。
 - `&size(value){text};`
   - 文字サイズを指定するインライン装飾です。
   - 既定では `xs` / `sm` / `lg` / `xl` のキーワードのみ受け付け、`umd-text-size-*` クラスに変換されます。
   - `ParserOptions.allow_custom_font_size`（既定: `false`）を有効にすると、任意の rem/px/数値もインラインスタイルとして受け付けます（無制限のサイズ指定は信頼できないコンテキストでの乱用を防ぐためオプトインです）。
+
+### 強調
+
+- `&strong{text};` `&em{text};` `&b{text};` `&i{text};` `&u{text};` `&s{text};` `&del{text};`
+  - 同名のタグで囲みます。
 
 ### 置換・要素化
 
@@ -65,8 +70,8 @@
   - `<time datetime="...">` で囲みます。
 - `&data(value){text};`
   - `<data value="...">` で囲みます。
-- `&bdi(text);`
-  - `<bdi>` で囲みます。
+- `&bdi(dir){text};`
+  - `<bdi dir="...">` で囲みます。`&bdi{text};` は `dir` を付けません。
 - `&bdo(dir){text};`
   - `<bdo dir="...">` で囲みます。
 
@@ -77,20 +82,7 @@
 - `&br;`
   - `<br />` を挿入します。
 
-## 形式の傾向
+## 実装の主担当
 
-実装済みのインライン構文は、次の 3 パターンに整理できます。
-
-- `&function(args){content};`
-- `&function(args);`
-- `&function;`
-
-ただし、この文書では実際に現在の実装で処理対象となっているものを中心に列挙しています。
-
-## 対象外
-
-次のようなものは、この文書の対象外です。
-
-- `**bold**` のような Markdown の強調構文
-- `__underline__` のような underline 系シンタックスシュガー
-- `%%text%%` や `||text||` のような別系統のショートハンド
+- `crates/umd-core/src/standard.rs`
+- `crates/umd-core/src/syntax/inline.rs`

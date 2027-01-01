@@ -5,6 +5,8 @@
 
 use std::path::Path;
 
+use crate::html::escape;
+
 /// Media type detected from file extension
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MediaType {
@@ -80,8 +82,8 @@ fn resolve_extension(url: &str, allow_fragment_extension_hint: bool) -> Option<S
 /// # Examples
 ///
 /// ```
-/// use umd::extensions::media::detect_media_type;
-/// use umd::extensions::media::MediaType;
+/// use umd::media::detect_media_type;
+/// use umd::media::MediaType;
 ///
 /// assert_eq!(detect_media_type("video.mp4"), Some(MediaType::Video));
 /// assert_eq!(detect_media_type("audio.mp3"), Some(MediaType::Audio));
@@ -185,12 +187,7 @@ fn parse_media_attributes(parameters: Option<&str>) -> MediaAttributes {
             continue;
         }
 
-        if token
-            .strip_prefix("sha256-")
-            .or_else(|| token.strip_prefix("sha384-"))
-            .or_else(|| token.strip_prefix("sha512-"))
-            .is_some_and(is_base64)
-        {
+        if is_integrity(token) {
             attributes.integrity.push(token.to_string());
             continue;
         }
@@ -219,6 +216,14 @@ fn parse_media_attributes(parameters: Option<&str>) -> MediaAttributes {
     attributes
 }
 
+/// A Subresource Integrity hash: `sha256-…`, `sha384-…` or `sha512-…`.
+pub(crate) fn is_integrity(token: &str) -> bool {
+    ["sha256-", "sha384-", "sha512-"]
+        .iter()
+        .find_map(|algorithm| token.strip_prefix(algorithm))
+        .is_some_and(is_base64)
+}
+
 fn is_base64(value: &str) -> bool {
     !value.is_empty()
         && value
@@ -230,14 +235,12 @@ impl MediaAttributes {
     fn size_attributes(&self) -> String {
         match &self.size {
             Some(MediaSize::Width(width)) if width.ends_with('%') => {
-                format!(" style=\"width: {}\"", escape_html(width))
+                format!(" style=\"width: {}\"", escape(width))
             }
-            Some(MediaSize::Width(width)) => format!(" width=\"{}\"", escape_html(width)),
-            Some(MediaSize::Dimensions(width, height)) => format!(
-                " width=\"{}\" height=\"{}\"",
-                escape_html(width),
-                escape_html(height)
-            ),
+            Some(MediaSize::Width(width)) => format!(" width=\"{}\"", escape(width)),
+            Some(MediaSize::Dimensions(width, height)) => {
+                format!(" width=\"{}\" height=\"{}\"", escape(width), escape(height))
+            }
             None => String::new(),
         }
     }
@@ -246,7 +249,7 @@ impl MediaAttributes {
         if self.integrity.is_empty() {
             String::new()
         } else {
-            format!(" integrity=\"{}\"", escape_html(&self.integrity.join(" ")))
+            format!(" integrity=\"{}\"", escape(&self.integrity.join(" ")))
         }
     }
 }
@@ -267,7 +270,7 @@ impl MediaAttributes {
 /// # Examples
 ///
 /// ```
-/// use umd::extensions::media::{generate_media_html, MediaType};
+/// use umd::media::{generate_media_html, MediaType};
 /// use umd::parser::Icons;
 ///
 /// let html = generate_media_html("video.mp4", "Demo", Some("Product demo"), &MediaType::Video, &Icons::default());
@@ -296,24 +299,24 @@ fn generate_media_html_with_hint(
     let mime_type = get_mime_type_with_hint(url, media_type, allow_fragment_extension_hint);
     let media_attributes = parse_media_attributes(parameters);
     let title_attr = title
-        .map(|t| format!(" title=\"{}\"", escape_html(t)))
+        .map(|t| format!(" title=\"{}\"", escape(t)))
         .unwrap_or_default();
 
     match media_type {
         MediaType::Video => {
-            let track_label = escape_html(alt);
+            let track_label = escape(alt);
             let display_text = if alt.is_empty() { url } else { alt };
             format!(
                 "<video controls{}>\n  <source src=\"{}\" type=\"{}\"{} />\n  <track kind=\"captions\" label=\"{}\" />\n  <a href=\"{}\" download class=\"download-link video-fallback\"{}>{} {}</a>\n</video>",
                 format!("{}{}", title_attr, media_attributes.size_attributes()),
-                escape_html(url),
+                escape(url),
                 mime_type,
                 media_attributes.integrity_attribute(),
                 track_label,
-                escape_html(url),
+                escape(url),
                 media_attributes.integrity_attribute(),
                 icons.video,
-                escape_html(display_text)
+                escape(display_text)
             )
         }
         MediaType::Audio => {
@@ -321,27 +324,27 @@ fn generate_media_html_with_hint(
             format!(
                 "<audio controls{}>\n  <source src=\"{}\" type=\"{}\"{} />\n  <a href=\"{}\" download class=\"download-link audio-fallback\"{}>{} {}</a>\n</audio>",
                 format!("{}{}", title_attr, media_attributes.size_attributes()),
-                escape_html(url),
+                escape(url),
                 mime_type,
                 media_attributes.integrity_attribute(),
-                escape_html(url),
+                escape(url),
                 media_attributes.integrity_attribute(),
                 icons.audio,
-                escape_html(display_text)
+                escape(display_text)
             )
         }
         MediaType::Image => {
             let img_title = title
-                .map(|t| format!(" title=\"{}\"", escape_html(t)))
+                .map(|t| format!(" title=\"{}\"", escape(t)))
                 .unwrap_or_default();
             format!(
                 "<picture{}>\n  <source srcset=\"{}\" type=\"{}\"{} />\n  <img src=\"{}\" alt=\"{}\" loading=\"lazy\"{} />\n</picture>",
                 format!("{}{}", title_attr, media_attributes.size_attributes()),
-                escape_html(url),
+                escape(url),
                 mime_type,
                 media_attributes.integrity_attribute(),
-                escape_html(url),
-                escape_html(alt),
+                escape(url),
+                escape(alt),
                 img_title
             )
         }
@@ -349,118 +352,45 @@ fn generate_media_html_with_hint(
             let display_text = if alt.is_empty() { url } else { alt };
             format!(
                 "<a href=\"{}\" download class=\"download-link\"{}{}{}>\n  {} {}\n</a>",
-                escape_html(url),
+                escape(url),
                 title_attr,
                 media_attributes.size_attributes(),
                 media_attributes.integrity_attribute(),
                 icons.download,
-                escape_html(display_text)
+                escape(display_text)
             )
         }
     }
 }
 
-/// Escape HTML special characters
-fn escape_html(input: &str) -> String {
-    input
-        .replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-        .replace('\'', "&#x27;")
-}
-
-/// Transform image tags to media tags based on file extension
-///
-/// This function processes HTML and converts `<img>` tags to appropriate
-/// media tags (`<video>`, `<audio>`, or `<picture>`) based on the file extension.
-///
-/// # Arguments
-///
-/// * `html` - The HTML string to transform
-///
-/// # Returns
-///
-/// Transformed HTML with media tags
-///
-/// # Examples
-///
-/// ```
-/// use umd::extensions::media::transform_images_to_media;
-/// use umd::parser::Icons;
-///
-/// let html = r#"<img src="video.mp4" alt="Demo" />"#;
-/// let result = transform_images_to_media(html, &Icons::default(), false);
-/// assert!(result.contains("<video"));
-/// ```
-pub fn transform_images_to_media(
-    html: &str,
-    icons: &crate::parser::Icons,
-    allow_fragment_extension_hint: bool,
+/// Render `![alt](url "title"){parameters}`. A URL without a known extension
+/// is an image.
+pub(crate) fn render(
+    url: &str,
+    alt: &str,
+    title: Option<&str>,
+    parameters: Option<&str>,
+    options: &crate::parser::ParserOptions,
 ) -> String {
-    use regex::Regex;
-
-    // Pattern to match <img> tags with src and alt attributes
-    let img_re = Regex::new(
-        r#"<img\s+src="([^"]+)"(?:\s+alt="([^"]*)")?(?:\s+title="([^"]*)")?\s*/>(?:\{([^{}\n]*)\})?"#,
+    let hint = options.allow_fragment_extension_hint;
+    if let Some(media_type) = detect_media_type_with_hint(url, hint) {
+        return generate_media_html_with_hint(
+            url,
+            alt,
+            title,
+            &media_type,
+            &options.icons,
+            hint,
+            parameters,
+        );
+    }
+    let size = parse_media_attributes(parameters).size_attributes();
+    let title = title.map_or_else(String::new, |t| format!(" title=\"{}\"", escape(t)));
+    format!(
+        "<picture{title}{size}>\n  <img src=\"{}\" alt=\"{}\" loading=\"lazy\"{title} />\n</picture>",
+        escape(url),
+        escape(alt)
     )
-    .unwrap();
-
-    let transformed = img_re
-        .replace_all(html, |caps: &regex::Captures| {
-            let url = caps.get(1).map_or("", |m| m.as_str());
-            let alt = caps.get(2).map_or("", |m| m.as_str());
-            let title = caps.get(3).map(|m| m.as_str());
-
-            // Detect media type and generate appropriate HTML
-            if let Some(media_type) =
-                detect_media_type_with_hint(url, allow_fragment_extension_hint)
-            {
-                generate_media_html_with_hint(
-                    url,
-                    alt,
-                    title,
-                    &media_type,
-                    icons,
-                    allow_fragment_extension_hint,
-                    caps.get(4).map(|m| m.as_str()),
-                )
-            } else {
-                // Not a recognized media file, wrap in <picture> tag anyway
-                let media_attributes = parse_media_attributes(caps.get(4).map(|m| m.as_str()));
-                let title_attr = title
-                    .map(|t| format!(" title=\"{}\"", escape_html(t)))
-                    .unwrap_or_default();
-                let img_title = title
-                    .map(|t| format!(" title=\"{}\"", escape_html(t)))
-                    .unwrap_or_default();
-                format!(
-                    "<picture{}>\n  <img src=\"{}\" alt=\"{}\" loading=\"lazy\"{} />\n</picture>",
-                    format!("{}{}", title_attr, media_attributes.size_attributes()),
-                    escape_html(url),
-                    escape_html(alt),
-                    img_title
-                )
-            }
-        })
-        .to_string();
-
-    // Block media: if a paragraph consists only of a media element,
-    // treat it as block-level output and wrap with <figure>.
-    // Inline media inside text remains unchanged.
-    let media_only_paragraph = Regex::new(
-        r#"(?s)<p>\s*(<picture[\s\S]*?</picture>|<video[\s\S]*?</video>|<audio[\s\S]*?</audio>|<a href="[^"]+" download class="download-link[^"]*"[^>]*>[\s\S]*?</a>)\s*</p>"#,
-    )
-    .unwrap();
-
-    media_only_paragraph
-        .replace_all(&transformed, |caps: &regex::Captures| {
-            format!(
-                "<figure class=\"umd-block-justify\">\n{}\n</figure>",
-                &caps[1]
-            )
-        })
-        .to_string()
 }
 
 #[cfg(test)]
@@ -803,86 +733,54 @@ mod tests {
     }
 
     #[test]
-    fn test_transform_media_paragraph_to_figure() {
-        let html = r#"<p><img src="image.png" alt="alt" title="Title" /></p>"#;
-        let transformed = transform_images_to_media(html, &crate::parser::Icons::default(), false);
-        assert!(transformed.contains(r#"<figure class="umd-block-justify">"#));
-        assert!(transformed.contains("<picture"));
-        assert!(transformed.contains("src=\"image.png\""));
+    fn test_media_alone_in_a_paragraph_is_a_figure() {
+        let html = crate::parse("![alt](image.png \"Title\")");
+        assert!(html.contains(r#"<figure class="umd-block-justify">"#));
+        assert!(html.contains("<picture"));
+        let html = crate::parse("![a](a.png)\n![b](b.png)");
+        assert_eq!(html.matches("<figure").count(), 1);
+        assert_eq!(html.matches("<picture").count(), 2);
+        let html = crate::parse("before ![alt](image.png) after");
+        assert!(!html.contains("<figure"));
+        assert!(html.contains("<picture"));
     }
 
     #[test]
-    fn test_transform_inline_media_remains_inline() {
-        let html = r#"<p>before <img src="image.png" alt="alt" /> after</p>"#;
-        let transformed = transform_images_to_media(html, &crate::parser::Icons::default(), false);
-        assert!(!transformed.contains("<figure>"));
-        assert!(transformed.contains("before"));
-        assert!(transformed.contains("after"));
-        assert!(transformed.contains("<picture"));
+    fn test_fragment_extension_hint_opt_in() {
+        let options = crate::parser::ParserOptions {
+            allow_fragment_extension_hint: true,
+            ..Default::default()
+        };
+        let html = crate::parser::parse_to_html("![alt](/assets/image#.png)", &options);
+        assert!(html.contains("type=\"image/png\""));
     }
 
     #[test]
-    fn test_transform_fragment_extension_hint_opt_in() {
-        let html = r#"<p><img src="/assets/image#.png" alt="alt" /></p>"#;
-        let transformed = transform_images_to_media(html, &crate::parser::Icons::default(), true);
-        assert!(transformed.contains("<picture"));
-        assert!(transformed.contains("type=\"image/png\""));
-    }
-
-    #[test]
-    fn test_transform_media_parameters() {
-        let html = r#"<img src="movie.mp4" alt="Movie" />{75%, sha256-abc123==, sha384-def456==}"#;
-        let transformed = transform_images_to_media(html, &crate::parser::Icons::default(), false);
-
-        assert!(transformed.contains(r#"<video controls style="width: 75%">"#));
+    fn test_media_parameters() {
+        let html = crate::parse("![Movie](movie.mp4){75%, sha256-abc123==, sha384-def456==}");
+        assert!(html.contains(r#"<video controls style="width: 75%">"#));
         assert!(
-            transformed
-                .contains(r#"type="video/mp4" integrity="sha256-abc123== sha384-def456==" />"#)
+            html.contains(r#"type="video/mp4" integrity="sha256-abc123== sha384-def456==" />"#)
         );
-        assert!(transformed.contains(
+        assert!(html.contains(
             r#"class="download-link video-fallback" integrity="sha256-abc123== sha384-def456==""#
         ));
-        assert!(!transformed.contains("{75%"));
-    }
+        assert!(!html.contains("{75%"));
 
-    #[test]
-    fn test_markdown_media_parameters_are_transformed() {
-        let output = crate::parse("![Movie](movie.mp4){75%}");
-
-        assert!(output.contains(r#"<video controls style="width: 75%">"#));
-        assert!(!output.contains("{75%}"));
-    }
-
-    #[test]
-    fn test_transform_image_dimensions_and_download_integrity() {
-        let image = transform_images_to_media(
-            r#"<img src="photo.png" alt="Photo" />{320x240}"#,
-            &crate::parser::Icons::default(),
-            false,
-        );
-        assert!(image.contains(r#"<picture width="320" height="240">"#));
-
-        let download = transform_images_to_media(
-            r#"<img src="manual.pdf" alt="Manual" />{sha512-ghi789==}"#,
-            &crate::parser::Icons::default(),
-            false,
-        );
-        assert!(download.contains(
+        let html = crate::parse("![Photo](photo.png){320x240}");
+        assert!(html.contains(r#"<picture width="320" height="240">"#));
+        let html = crate::parse("![Manual](manual.pdf){sha512-ghi789==}");
+        assert!(html.contains(
             r#"<a href="manual.pdf" download class="download-link" integrity="sha512-ghi789==">"#
         ));
     }
 
     #[test]
-    fn test_transform_media_parameters_ignores_invalid_and_duplicate_sizes() {
-        let transformed = transform_images_to_media(
-            r#"<img src="audio.mp3" alt="Audio" />{bad, 400, 800, sha256-not valid}"#,
-            &crate::parser::Icons::default(),
-            false,
-        );
-
-        assert!(transformed.contains(r#"<audio controls width="400">"#));
-        assert!(!transformed.contains("800"));
-        assert!(!transformed.contains("integrity="));
-        assert!(!transformed.contains("{bad"));
+    fn test_media_parameters_ignore_invalid_and_duplicate_sizes() {
+        let html = crate::parse("![Audio](audio.mp3){bad, 400, 800, sha256-not valid}");
+        assert!(html.contains(r#"<audio controls width="400">"#));
+        assert!(!html.contains("800"));
+        assert!(!html.contains("integrity="));
+        assert!(!html.contains("{bad"));
     }
 }

@@ -442,7 +442,7 @@ fn test_table_plugin_removed_falls_back_to_generic_plugin() {
     let input = "@table(sm){{\n| H1 | H2 |\n|----|----|\n| A  | B  |\n}}";
     let output = parse(input);
 
-    assert!(output.contains(r#"class="umd-plugin umd-plugin-block umd-plugin-table""#));
+    assert!(output.contains(r#"class="umd-plugin umd-block-plugin umd-plugin-table""#));
     assert!(output.contains("<data value=\"0\">sm</data>"));
 }
 
