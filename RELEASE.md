@@ -12,7 +12,7 @@ This project follows Semantic Versioning.
 
 ## Release checklist
 
-1. Update `Cargo.toml` version.
+1. Update the version in both `crates/umd-core/Cargo.toml` and `packages/universal-markdown/package.json` (the build fails if they differ).
 2. Update `CHANGELOG.md` for the target version.
 3. Run validation:
 
@@ -24,7 +24,7 @@ cargo test --verbose
 4. Verify package contents:
 
 ```bash
-cargo package --list
+cargo package -p umd --list
 ```
 
 5. Publish according to `PUBLISHING.md`.

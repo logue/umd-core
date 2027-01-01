@@ -218,19 +218,19 @@ Output HTML + Frontmatter + Footnotes
 
 ## 主要コンポーネント
 
-### src/lib.rs
+### crates/umd-core/src/lib.rs
 
 - メインエントリポイント
 - `parse()` 関数: テキスト → HTML変換
 - `ParseResult` 構造体: HTML本文、フロントマター、脚注を返す
 
-### src/parser.rs
+### crates/umd-core/src/parser.rs
 
 - comrakベースのMarkdownパーサー
 - CommonMark + GFM拡張機能をサポート
 - ASTの構築と基本的な変換処理
 
-### src/sanitizer.rs
+### crates/umd-core/src/sanitizer.rs
 
 - HTML安全化モジュール
 - ユーザー入力のHTMLエスケープ
@@ -238,13 +238,13 @@ Output HTML + Frontmatter + Footnotes
 - 不可視文字の除去（システム共通ルール）
 - XSS脆弱性の防止
 
-### src/frontmatter.rs
+### crates/umd-core/src/frontmatter.rs
 
 - フロントマター抽出モジュール
 - YAML/TOML形式をサポート
 - メタデータとして本文と分離
 
-### src/extensions/
+### crates/umd-core/src/extensions/
 
 - UMD拡張機能モジュール群。6つの記法スコープ（インライン表記／フェンス表記／
   テーブル表記／位置揃え表記／インラインプラグイン表記／ブロックプラグイン
@@ -254,21 +254,21 @@ Output HTML + Frontmatter + Footnotes
   呼び出し順序自体は `mod.rs`/`conflict_resolver.rs` に残したまま、各スコープ
   の実装だけをモジュールへ委譲している（後述「パイプライン処理順序」参照）。
 
-#### src/extensions/conflict_resolver.rs
+#### crates/umd-core/src/extensions/conflict_resolver.rs
 
 - 構文衝突解決の統括（マーカーベース前処理・後処理、カスタムヘッダーID処理、
   リンク属性・IDN警告・GFMアラート・base_url解決）
 - 各スコープの protect/restore は `plugins::inline`/`plugins::block`・
   `block_decoration`・`alignment`・`table::gfm` を呼び出すだけ
 
-#### src/extensions/inline/ （インライン表記）
+#### crates/umd-core/src/extensions/inline/ （インライン表記）
 
 - `emphasis.rs`: UMD強調構文 `''bold''` / `'''italic'''` → `<b>`/`<i>`
 - `notation.rs`: プラグインではない素のインライン記法
   — `%%text%%` → `<s>`（取り消し線）、`||text||` → `<span class="umd-spoiler">`
     （Discordスポイラー）、`__text__` → `<u>`（Discord風下線、pre/postprocess）
 
-#### src/extensions/fence/ （フェンス表記）
+#### crates/umd-core/src/extensions/fence/ （フェンス表記）
 
 - `code_block.rs`: 言語クラスのパススルー・ファイル名付きコードブロックの
   メタデータ処理（シンタックスハイライトやMermaid図等のレンダリングはホスト
@@ -277,7 +277,7 @@ Output HTML + Frontmatter + Footnotes
 - `protect.rs`: コードブロック・インラインコードを他パスの変換から保護し、
   復元時に `code_block` の処理とインラインコードの色スウォッチ検出を実行
 
-#### src/extensions/table/ （テーブル表記）
+#### crates/umd-core/src/extensions/table/ （テーブル表記）
 
 - テーブル機能統合モジュール
 - `gfm.rs`: GFMテーブルへの既定クラス付与、`table::umd` が抽出したUMD
@@ -287,7 +287,7 @@ Output HTML + Frontmatter + Footnotes
 - `umd/decorations.rs`: テーブルセル装飾（色・サイズ、配置は `alignment.rs`
   の共有プレフィックス表を使用）
 
-#### src/extensions/alignment.rs （位置揃え表記）
+#### crates/umd-core/src/extensions/alignment.rs （位置揃え表記）
 
 - 段落の `START`/`CENTER`/`END`/`JUSTIFY`（インライン方向）と
   `V-START`/`V-CENTER`/`V-END`/`BASELINE`（ブロック方向）のマッピング
@@ -297,14 +297,14 @@ Output HTML + Frontmatter + Footnotes
 - UMDテーブルセル装飾（`table/umd/decorations.rs`）が使う配置プレフィックス
   表も本モジュールが提供
 
-#### src/extensions/block_decoration.rs
+#### crates/umd-core/src/extensions/block_decoration.rs
 
 - ブロック装飾プレフィックス: `COLOR()`, `SIZE()`, `TRUNCATE:`（位置揃え
   スコープではないためここに残る。位置揃えプレフィックスの合成は
   `alignment.rs` に委譲。色・サイズの値テーブルとマッピングは
   `decoration_values.rs` に委譲）
 
-#### src/extensions/decoration_values.rs
+#### crates/umd-core/src/extensions/decoration_values.rs
 
 - `COLOR()`/`&color()` の色パレット、`SIZE()`/`&size()` のキーワードサイズ
   （`xs`/`sm`/`lg`/`xl`）を定数テーブルとして一元管理し、両記法（ブロック
@@ -312,7 +312,7 @@ Output HTML + Frontmatter + Footnotes
 - 段落装飾（`block_decoration.rs`）とインラインプラグイン（`plugins/inline.rs`）
   それぞれが独自に色/サイズ一覧を複製していたのを統合したもの
 
-#### src/extensions/plugins/ （インライン/ブロックプラグイン表記）
+#### crates/umd-core/src/extensions/plugins/ （インライン/ブロックプラグイン表記）
 
 - `mod.rs`: 両スコープ共有ヘルパー（HTML/引数エスケープ、`&math`/`&popover`
   のレンダリング、`scan_balanced`/`scan_balanced_double` — 後述の保護処理が
@@ -336,7 +336,7 @@ Output HTML + Frontmatter + Footnotes
 `content`/`args`自体を再度Markdown解析にかける設計変更ではありません
 （既知の問題は[docs/known-issues.md](known-issues.md)参照）。
 
-#### src/extensions/media.rs
+#### crates/umd-core/src/extensions/media.rs
 
 - 6スコープに属さない画像/動画/音声の自動判別・変換
 
@@ -392,67 +392,73 @@ wasm-bindgen-test = "0.3.70" # WASM testing
 ## ディレクトリ構造
 
 ```text
-umd/
-├── Cargo.toml              # プロジェクト設定
-├── build.sh                # WASMビルドスクリプト
+umd-core/
+├── Cargo.toml              # Cargoワークスペース・リリースプロファイル
+├── package.json            # モノレポ共通スクリプト
+├── pnpm-workspace.yaml     # pnpmワークスペース
+├── rstack.config.ts        # リポジトリ共通のlint・整形設定
 ├── README.md               # プロジェクト概要
 ├── PLAN.md                 # 実装計画（未実装機能）
 ├── WASM_BUILD.md           # WASMビルドガイド
-├── docs/                   # ドキュメント
-│   ├── implemented-features.md  # 実装済み機能
-│   ├── planned-features.md      # 実装予定機能
-│   └── architecture.md          # このドキュメント
-├── src/                    # ソースコード
-│   ├── lib.rs              # メインエントリポイント
-│   ├── parser.rs           # Markdownパーサー
-│   ├── sanitizer.rs        # HTML安全化
-│   ├── frontmatter.rs      # フロントマター処理
-│   └── extensions/         # UMD拡張機能（6スコープ + 統括）
-│       ├── mod.rs
-│       ├── conflict_resolver.rs   # 競合解決の統括（スコープ外）
-│       ├── preprocessor.rs        # 汎用前処理（スコープ外）
-│       ├── nested_blocks.rs       # リスト内ブロック前処理（スコープ外）
-│       ├── media.rs               # メディア自動検出（スコープ外）
-│       ├── block_decoration.rs    # COLOR/SIZE/TRUNCATE（スコープ外）
-│       ├── decoration_values.rs   # 色/サイズ値テーブル（スコープ外、共有）
-│       ├── inline/                # インライン表記
-│       │   ├── mod.rs
-│       │   ├── emphasis.rs
-│       │   └── notation.rs
-│       ├── fence/                 # フェンス表記
-│       │   ├── mod.rs
-│       │   ├── code_block.rs
-│       │   ├── normalize.rs
-│       │   └── protect.rs
-│       ├── alignment.rs           # 位置揃え表記
-│       ├── plugins/               # インライン/ブロックプラグイン表記
-│       │   ├── mod.rs
-│       │   ├── inline.rs
-│       │   └── block.rs
-│       └── table/                 # テーブル表記
-│           ├── mod.rs
-│           ├── gfm.rs
-│           └── umd/
-│               ├── mod.rs
-│               ├── parser.rs
-│               ├── cell_spanning.rs
-│               └── decorations.rs
-├── tests/                  # 統合テスト
-│   ├── commonmark.rs       # CommonMark準拠テスト
-│   ├── rendering_integration.rs  # CSS クラス・HTML 出力統合テスト（旧 bootstrap_integration.rs）
-│   ├── conflict_resolution.rs    # 構文衝突テスト
-│   └── test_semantic_integration.rs  # セマンティックHTML
-├── examples/               # サンプル・デモ
-│   ├── test_output.rs
-│   ├── test_reference_css.rs
-│   ├── test_frontmatter.rs
-│   ├── test_footnotes.rs
-│   ├── test_header_id.rs
-│   ├── test_plugin_extended.rs
-│   ├── test_simple_umd.rs
-│   ├── test_umd_header.rs
-│   ├── test_table_colspan.rs
-│   └── ... (その他のデモ)
+├── apps/
+│   └── docs/               # ドキュメントサイト（Rspress）
+├── packages/
+│   ├── reference-css/      # 参照CSS（Sass、非公開パッケージ）
+│   └── universal-markdown/ # npmパッケージ（WASM・TypeScript型定義・参照CSS）
+├── crates/
+│   └── umd-core/           # Rustクレート `umd`
+│       ├── Cargo.toml
+│       ├── src/                    # ソースコード
+│       │   ├── lib.rs              # メインエントリポイント
+│       │   ├── parser.rs           # Markdownパーサー
+│       │   ├── sanitizer.rs        # HTML安全化
+│       │   ├── frontmatter.rs      # フロントマター処理
+│       │   └── extensions/         # UMD拡張機能（6スコープ + 統括）
+│       │       ├── mod.rs
+│       │       ├── conflict_resolver.rs   # 競合解決の統括（スコープ外）
+│       │       ├── preprocessor.rs        # 汎用前処理（スコープ外）
+│       │       ├── nested_blocks.rs       # リスト内ブロック前処理（スコープ外）
+│       │       ├── media.rs               # メディア自動検出（スコープ外）
+│       │       ├── block_decoration.rs    # COLOR/SIZE/TRUNCATE（スコープ外）
+│       │       ├── decoration_values.rs   # 色/サイズ値テーブル（スコープ外、共有）
+│       │       ├── inline/                # インライン表記
+│       │       │   ├── mod.rs
+│       │       │   ├── emphasis.rs
+│       │       │   └── notation.rs
+│       │       ├── fence/                 # フェンス表記
+│       │       │   ├── mod.rs
+│       │       │   ├── code_block.rs
+│       │       │   ├── normalize.rs
+│       │       │   └── protect.rs
+│       │       ├── alignment.rs           # 位置揃え表記
+│       │       ├── plugins/               # インライン/ブロックプラグイン表記
+│       │       │   ├── mod.rs
+│       │       │   ├── inline.rs
+│       │       │   └── block.rs
+│       │       └── table/                 # テーブル表記
+│       │           ├── mod.rs
+│       │           ├── gfm.rs
+│       │           └── umd/
+│       │               ├── mod.rs
+│       │               ├── parser.rs
+│       │               ├── cell_spanning.rs
+│       │               └── decorations.rs
+│       ├── tests/                  # 統合テスト
+│       │   ├── commonmark.rs       # CommonMark準拠テスト
+│       │   ├── rendering_integration.rs  # CSS クラス・HTML 出力統合テスト（旧 bootstrap_integration.rs）
+│       │   ├── conflict_resolution.rs    # 構文衝突テスト
+│       │   └── test_semantic_integration.rs  # セマンティックHTML
+│       └── examples/               # サンプル・デモ
+│           ├── test_output.rs
+│           ├── test_reference_css.rs
+│           ├── test_frontmatter.rs
+│           ├── test_footnotes.rs
+│           ├── test_header_id.rs
+│           ├── test_plugin_extended.rs
+│           ├── test_simple_umd.rs
+│           ├── test_umd_header.rs
+│           ├── test_table_colspan.rs
+│           └── ... (その他のデモ)
 └── target/                 # ビルド成果物
 ```
 
@@ -479,7 +485,7 @@ umd/
   `**text**` と同じ `<strong>` になるが、UMDでは「表記の一意性」方針に基づき
   `__text__` をDiscord風の下線 (`<u>`) 専用構文として再定義する。強調を
   二重に表現できてしまう仕様上の重複を避けるための意図的な差異であり、
-  矛盾ではなく仕様として確定している（[仕様確定事項](../../../../PLAN.md#仕様確定事項)参照）。
+  矛盾ではなく仕様として確定している（[仕様確定事項](https://github.com/logue/umd-core/blob/main/PLAN.md#仕様確定事項)参照）。
 
 #### 3. 取り消し線
 
@@ -556,7 +562,7 @@ umd/
 
 #### 構文競合やUMD仕様の修正
 
-ファイル: `src/extensions/conflict_resolver.rs` + `tests/conflict_resolution.rs`
+ファイル: `crates/umd-core/src/extensions/conflict_resolver.rs` + `crates/umd-core/tests/conflict_resolution.rs`
 
 - 機能: UMD構文とMarkdown構文の衝突解決
 - マーカー方式での前処理・後処理
@@ -564,22 +570,22 @@ umd/
 
 #### インライン表記・位置揃え表記
 
-- **インライン**: `src/extensions/inline/`
+- **インライン**: `crates/umd-core/src/extensions/inline/`
   - `emphasis.rs`: `''bold''`/`'''italic'''`
   - `notation.rs`: `%%text%%`（取り消し線）、`||text||`（スポイラー）、
     `__text__`（下線、pre/postprocess）
-- **インラインプラグイン**: `src/extensions/plugins/inline.rs`
+- **インラインプラグイン**: `crates/umd-core/src/extensions/plugins/inline.rs`
   - `&color()`, `&size()`, `&ruby()` などのセマンティック関数
   - ネスト深度制限: `max_inline_nesting`（デフォルト5）を超えたブロックは `<span class="umd-error-deep-recursive">` でラップ（プラグイン名はカウント対象外）
-- **ブロック装飾**: `src/extensions/block_decoration.rs`
+- **ブロック装飾**: `crates/umd-core/src/extensions/block_decoration.rs`
   - `COLOR(...)`, `SIZE(...)`, `TRUNCATE:` などのプレフィックス装飾
-- **位置揃え**: `src/extensions/alignment.rs`
+- **位置揃え**: `crates/umd-core/src/extensions/alignment.rs`
   - `START`/`CENTER`/`END`/`JUSTIFY`・`V-START`/`V-CENTER`/`V-END`/`BASELINE`
   - 段落・テーブル/プラグインのブロック配置・GFM/UMDテーブルセルで共通利用
 
 #### プラグインシステム
 
-- **実装**: `src/extensions/plugins/`（`mod.rs` に共有ヘルパー、
+- **実装**: `crates/umd-core/src/extensions/plugins/`（`mod.rs` に共有ヘルパー、
   `inline.rs`/`block.rs` にそれぞれの保護・復元ロジック）
 - **構文**: `&fn(args){...};` (インライン), `@fn(args){{ ... }}` / `::: 記法` (ブロック)
 - **出力形式**: `<template class="umd-plugin umd-plugin-*"><data value="i"></data>...</template>`
@@ -587,7 +593,7 @@ umd/
 
 #### フェンス表記（コードブロック機能）
 
-ファイル: `src/extensions/fence/`
+ファイル: `crates/umd-core/src/extensions/fence/`
 
 - `code_block.rs`: `language-*` クラスのパススルーとファイル名メタデータの
   処理のみ。シンタックスハイライトやMermaid/GeoJSON等のレンダリングは行わず、
@@ -601,7 +607,7 @@ umd/
 
 #### テーブル拡張
 
-ファイル: `src/extensions/table/`
+ファイル: `crates/umd-core/src/extensions/table/`
 
 - `gfm.rs`: GFMテーブルへの既定クラス付与、UMDテーブルマーカー復元
 - `umd/*`: `|>` (セル横連結), `|^` (セル縦連結)、セル装飾（色・サイズ、
@@ -610,7 +616,7 @@ umd/
 
 #### メディア自動検出
 
-ファイル: `src/extensions/media.rs`
+ファイル: `crates/umd-core/src/extensions/media.rs`
 
 - 画像構文から動画・音声・ダウンロードリンク自動判別
 - `![alt](video.mp4)` → `<video>`
@@ -624,7 +630,7 @@ umd/
 
 - **ルール**: パイプラインの優先順位を維持する（ローカル「整理」より重視）
 - **理由**: 複数の機能が前処理・後処理ステージに依存している
-- **チェック方法**: `src/lib.rs:parse_with_frontmatter_opts()` の処理順序表を参照
+- **チェック方法**: `crates/umd-core/src/lib.rs:parse_with_frontmatter_opts()` の処理順序表を参照
 
 #### コード保護パターン
 
@@ -643,7 +649,7 @@ umd/
 - **ブロック引用**: `> ... <` → `<blockquote class="umd-blockquote">`（Plain Markdownと異なる）
 - **下線**: `__text__` → `<u>` （Discord風、CommonMark strong emphasisではない）
 - **プラグイン出力**: メタデータ優先HTML（`<template>`タグ）、実行はバックエンド
-- **Base URIリライト**: `ParserOptions.base_url` での opt-in（`tests/base_url.rs`に仕様あり）
+- **Base URIリライト**: `ParserOptions.base_url` での opt-in（`crates/umd-core/tests/base_url.rs`に仕様あり）
 
 ### ビルド・テスト・デバッグワークフロー
 
@@ -669,8 +675,9 @@ cargo test transform_images_to_media -- --nocapture
 #### WASMビルド
 
 ```bash
-./build.sh [dev|release]
-# 出力: dist/ フォルダ
+pnpm run build      # リリースビルド
+pnpm run build:dev  # 開発ビルド
+# 出力: packages/universal-markdown/dist/
 # 要件: wasm-pack ツールチェーン
 ```
 
@@ -681,11 +688,11 @@ cargo run --example test_plugin_extended
 cargo run --example test_table_colspan
 ```
 
-`examples/` フォルダのサンプルで機能を素早く検証。
+`crates/umd-core/examples/` フォルダのサンプルで機能を素早く検証。
 
 ### パイプライン処理順序（重要）
 
-`src/lib.rs:parse_with_frontmatter_opts()` の実行順序は厳密であり、多くの機能がこの順番に依存しています。
+`crates/umd-core/src/lib.rs:parse_with_frontmatter_opts()` の実行順序は厳密であり、多くの機能がこの順番に依存しています。
 
 1. **フロントマター抽出** - メタデータを先に取得
 2. **前処理器** - ネストブロック、タスクリスト、下線などの一次処理
@@ -836,7 +843,7 @@ XSS対策のため、以下のスキームをブロック:
 将来計画は以下の一次ドキュメントに集約します。
 
 - 未実装/提案: [planned-features.md](planned-features.md)
-- 実装計画・優先順位: [../PLAN.md](../../../../PLAN.md)
+- 実装計画・優先順位: [../PLAN.md](https://github.com/logue/umd-core/blob/main/PLAN.md)
 
 ---
 

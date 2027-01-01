@@ -6,7 +6,7 @@ AI駆動開発のためのクイックリファレンス。詳細は [docs/archi
 
 ## 最初に読むべき内容
 
-**パイプライン**（src/lib.rs:parse_with_frontmatter_opts）:
+**パイプライン**（crates/umd-core/src/lib.rs:parse_with_frontmatter_opts）:
 
 ```
 frontmatter抽出 → 前処理 → 競合保護 → サニタイズ → comrakパース
@@ -17,16 +17,16 @@ frontmatter抽出 → 前処理 → 競合保護 → サニタイズ → comrak�
 
 ## 何をどこで変更するか（クイックリファレンス）
 
-| 対象機能                                         | ファイル                              | テスト                           |
-| ------------------------------------------------ | ------------------------------------- | -------------------------------- |
-| 構文競合、UMD仕様                                | `src/extensions/conflict_resolver.rs` | `tests/conflict_resolution.rs`   |
-| インライン表記 (`''bold''`, `%%`, `\|\|` 等)     | `src/extensions/inline/*`             | `tests/rendering_integration.rs` |
-| フェンス表記 (コードブロック)                    | `src/extensions/fence/*`              | `tests/rendering_integration.rs` |
-| 位置揃え表記 (`CENTER:`, `V-START:` 等)          | `src/extensions/alignment.rs`         | `tests/rendering_integration.rs` |
-| ブロック装飾 (`COLOR()`, `SIZE()` 等)            | `src/extensions/block_decoration.rs`  | `tests/rendering_integration.rs` |
-| インライン/ブロックプラグイン (`&fn()`, `@fn()`) | `src/extensions/plugins/*`            | `tests/ *`                       |
-| テーブル拡張                                     | `src/extensions/table/*`              | `examples/test_table_*.rs`       |
-| メディア自動検出                                 | `src/extensions/media.rs`             | `tests/rendering_integration.rs` |
+| 対象機能                                         | ファイル                                              | テスト                                           |
+| ------------------------------------------------ | ----------------------------------------------------- | ------------------------------------------------ |
+| 構文競合、UMD仕様                                | `crates/umd-core/src/extensions/conflict_resolver.rs` | `crates/umd-core/tests/conflict_resolution.rs`   |
+| インライン表記 (`''bold''`, `%%`, `\|\|` 等)     | `crates/umd-core/src/extensions/inline/*`             | `crates/umd-core/tests/rendering_integration.rs` |
+| フェンス表記 (コードブロック)                    | `crates/umd-core/src/extensions/fence/*`              | `crates/umd-core/tests/rendering_integration.rs` |
+| 位置揃え表記 (`CENTER:`, `V-START:` 等)          | `crates/umd-core/src/extensions/alignment.rs`         | `crates/umd-core/tests/rendering_integration.rs` |
+| ブロック装飾 (`COLOR()`, `SIZE()` 等)            | `crates/umd-core/src/extensions/block_decoration.rs`  | `crates/umd-core/tests/rendering_integration.rs` |
+| インライン/ブロックプラグイン (`&fn()`, `@fn()`) | `crates/umd-core/src/extensions/plugins/*`            | `crates/umd-core/tests/ *`                       |
+| テーブル拡張                                     | `crates/umd-core/src/extensions/table/*`              | `crates/umd-core/examples/test_table_*.rs`       |
+| メディア自動検出                                 | `crates/umd-core/src/extensions/media.rs`             | `crates/umd-core/tests/rendering_integration.rs` |
 
 詳細は `docs/architecture.md` の「何をどこで変更するか」セクション参照。
 
@@ -61,7 +61,8 @@ cargo test --test conflict_resolution
 cargo test --test rendering_integration
 
 # WASMビルド
-./build.sh [dev|release]
+pnpm run build      # リリースビルド
+pnpm run build:dev  # 開発ビルド
 
 # デモ実行
 cargo run --example test_plugin_extended
@@ -81,8 +82,8 @@ Rust crate の公開関連は以下を一次情報として扱う：
 運用ルール：
 
 - 公開前に `cargo build --verbose && cargo test --verbose` を必須実行
-- 公開前に `cargo package --list` で同梱物を確認
-- 公開時は Rust crate のみを対象とし、`dist/` の npm 公開手順は本スコープ外
+- 公開前に `cargo package -p umd --list` で同梱物を確認
+- 公開時は Rust crate のみを対象とし、`packages/universal-markdown` の npm 公開手順は本スコープ外
 - `README.md` は利用者向け概要、公開運用詳細は上記4文書へ分離する
 
 ## ドキュメント体系

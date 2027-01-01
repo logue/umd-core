@@ -6,10 +6,10 @@
 
 ## 概要
 
-- 実装: `src/extensions/media.rs`
+- 実装: `crates/umd-core/src/extensions/media.rs`
 - 適用フェーズ: 拡張処理（HTML 後処理）
 - 主な入力: `<img src="..." alt="..." title="..." />`
-- 主なテスト: `src/extensions/media.rs` 内テスト、`tests/rendering_integration.rs`
+- 主なテスト: `crates/umd-core/src/extensions/media.rs` 内テスト、`crates/umd-core/tests/rendering_integration.rs`
 
 ## 変換先
 
@@ -207,7 +207,7 @@
 
 ### `icons`
 
-`ParserOptions.icons`（`Icons` 構造体, `src/parser.rs`）で、動画・音声・ダウンロード・カラーサンプル
+`ParserOptions.icons`（`Icons` 構造体, `crates/umd-core/src/parser.rs`）で、動画・音声・ダウンロード・カラーサンプル
 （および `> [!NOTE]` 系コールアウトの各アイコン）の HTML を差し替え可能です。
 
 - **既定値**: [Iconify](https://iconify.design/) の [`<iconify-icon>`](https://iconify.design/docs/iconify-icon/)
@@ -219,7 +219,7 @@
   同様に利用側の責務でした。
 - **差し替え可能**: 各フィールドはそのまま HTML として挿入される生の文字列なので、Iconify や
   Material Icons が気に入らなければ Bootstrap Icons・Font Awesome・インライン `<svg>` など任意のもの
-  に丸ごと置き換え可能です。既定値の一覧は `Icons::default()`（`src/parser.rs`）を参照してください。
+  に丸ごと置き換え可能です。既定値の一覧は `Icons::default()`（`crates/umd-core/src/parser.rs`）を参照してください。
 
 ## 補足
 

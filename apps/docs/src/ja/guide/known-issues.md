@@ -69,9 +69,9 @@ Markdown解析パイプラインに乗せる、より根本的な設計変更を
 兄弟または入れ子のブロックプラグインが同じ`{{...}}`内にあると、片方の
 lazy正規表現がもう片方の`}}`を自分の閉じ括弧と誤認識し、両方が壊れる
 症状がありました。現在は`parse_inline_plugin_at`/`parse_block_plugin_at`
-（`src/extensions/plugins/inline.rs`/`block.rs`）による、開き括弧・閉じ
+（`crates/umd-core/src/extensions/plugins/inline.rs`/`block.rs`）による、開き括弧・閉じ
 括弧の深さを追跡する左から右への単一スキャン実装（共有ヘルパー
-`scan_balanced`/`scan_balanced_double`、`src/extensions/plugins/mod.rs`）
+`scan_balanced`/`scan_balanced_double`、`crates/umd-core/src/extensions/plugins/mod.rs`）
 に置き換わっており、上記のようなネストや括弧を含む引数は正しく1つの
 プラグイン呼び出しとして認識されます。詳細はCHANGELOGを参照してください。
 
@@ -84,7 +84,7 @@ lazy正規表現がもう片方の`}}`を自分の閉じ括弧と誤認識し、
    「マーカーへ保護→文字列置換で復元」という設計であり、`content`/`args`が
    一度もcomrakのインライン解析パイプラインを通らないためです。根本的な
    解決にはAST操作ベースの設計への作り直しが必要な規模の変更であり、
-   長期課題として扱っています（[PLAN.md](../../../PLAN.md)の「標準インライン
+   長期課題として扱っています（[PLAN.md](https://github.com/logue/umd-core/blob/main/PLAN.md)の「標準インライン
    プラグインのcontentへのMarkdown解釈適用」参照）。
 
 2. **`content`内にネストした別プラグイン呼び出しは、自動では展開されない
@@ -158,7 +158,7 @@ LukiWikiの自動採番（`content_{ページID}_{連番}`）はレンダリン�
 
 （`h-3` は実装の数え方次第で `h-4` でも構わない）
 
-**実際の実装**（`src/extensions/conflict_resolver.rs`）は、この意図と以下の
+**実際の実装**（`crates/umd-core/src/extensions/conflict_resolver.rs`）は、この意図と以下の
 点で異なります。
 
 1. `id` を `<hN>` タグ自体の属性にはせず、常に見出しテキストの先頭に空の

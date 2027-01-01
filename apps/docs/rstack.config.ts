@@ -17,6 +17,13 @@ export default define.doc({
       },
     ],
   },
+  markdown: {
+    shiki: {
+      // Shiki has no UMD grammar; UMD is a superset of Markdown.
+      langs: ['markdown'],
+      langAlias: { umd: 'markdown' },
+    },
+  },
   builderConfig: {
     output: {
       distPath: {

@@ -4,12 +4,12 @@
  * Syntax: > [!NOTE] ... (GFM-alert-style blockquote), rendered as
  *   <aside class="umd-note umd-note-{type}"><p class="umd-note-title">
  *     {Icon} {Label}</p><p>{content}</p></aside>
- * by the Rust parser (src/extensions/conflict_resolver.rs). <aside> rather
+ * by the Rust parser (crates/umd-core/src/extensions/conflict_resolver.rs). <aside> rather
  * than <div> — this is tangential commentary, not a live alert, so it
  * doesn't borrow Bootstrap's .alert markup or role="alert".
  *
  * The per-type icon is HTML markup, not CSS-generated content — it comes
- * from `ParserOptions.icons` (src/parser.rs) so consuming apps can swap icon
+ * from `ParserOptions.icons` (crates/umd-core/src/parser.rs) so consuming apps can swap icon
  * systems (defaults to Iconify's <iconify-icon> with Google Material Icons).
  * This stylesheet only styles colors/spacing, never icon glyphs.
  *

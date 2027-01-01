@@ -5,7 +5,7 @@ This document defines the standard release path for publishing the `umd` crate t
 ## Scope
 
 - Target: Rust crate publication to crates.io
-- Out of scope: npm publication for `dist/`
+- Out of scope: npm publication of `packages/universal-markdown`
 
 ## Pre-publish checklist
 
@@ -16,7 +16,7 @@ cargo build --verbose
 cargo test --verbose
 ```
 
-Confirm package metadata in `Cargo.toml`:
+Confirm package metadata in `crates/umd-core/Cargo.toml`:
 
 - `name`, `version`, `license`, `description`
 - `repository`, `homepage`, `documentation`
@@ -28,7 +28,7 @@ Confirm package metadata in `Cargo.toml`:
 Inspect what will be uploaded:
 
 ```bash
-cargo package --list
+cargo package -p umd --list
 ```
 
 Ensure only expected files are included.
@@ -44,7 +44,7 @@ cargo login <CRATES_IO_TOKEN>
 Publish:
 
 ```bash
-cargo publish
+cargo publish -p umd
 ```
 
 ## Post-publish validation
@@ -55,6 +55,6 @@ cargo publish
 
 ## Common failure cases
 
-- Version already exists: bump `version` in `Cargo.toml` and retry.
+- Version already exists: bump `version` in `crates/umd-core/Cargo.toml` and retry.
 - Missing metadata warning: update metadata fields before publish.
-- Unexpected packaged files: adjust `.gitignore` or package file layout and re-check with `cargo package --list`.
+- Unexpected packaged files: adjust `.gitignore` or package file layout and re-check with `cargo package -p umd --list`.

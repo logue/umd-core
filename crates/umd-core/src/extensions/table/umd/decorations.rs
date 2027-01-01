@@ -5,7 +5,7 @@
 //! - SIZE(value): Font size adjustments
 //! - Alignment prefixes: V-START:, V-CENTER:, V-END:, CENTER:, etc.
 //!   (logical-direction names, matching block_decorations.rs and
-//!   scss/utilities/text.scss — not physical TOP:/BOTTOM:/LEFT:/RIGHT:)
+//!   packages/reference-css/src/utilities/text.scss — not physical TOP:/BOTTOM:/LEFT:/RIGHT:)
 //!
 //! `COLOR()`/`SIZE()` share the same value palette and class naming as
 //! `&color()`/`&size()` (see `decoration_values.rs`) — the applied-to

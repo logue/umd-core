@@ -1,0 +1,24 @@
+{
+  "$schema": "https://www.schemastore.org/package.json",
+  "name": "@umd/reference-css",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reference stylesheet for Universal Markdown, shipped inside the universal-markdown package.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./umd-reference.css": "./dist/umd-reference.css"
+  },
+  "scripts": {
+    "build": "rs build && node scripts/build-css.mjs",
+    "clean": "rimraf dist",
+    "dev": "rs dev"
+  },
+  "dependencies": {
+    "@sableclient/twemoji-font": "^1.0.4"
+  },
+  "devDependencies": {
+    "@rsbuild/plugin-sass": "^2.1.1",
+    "rstack": "catalog:"
+  }
+}

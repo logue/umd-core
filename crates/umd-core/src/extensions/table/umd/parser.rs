@@ -192,7 +192,7 @@ pub fn parse_table(table_text: &str, allow_hex_colors: bool, allow_custom_font_s
 /// Generate HTML table from parsed cells with header information
 fn generate_table_html_with_header(rows: &[Vec<Cell>], has_thead: bool) -> String {
     // PukiWiki-style UMD tables get their own class, with full grid borders
-    // (vertical + horizontal dividers) — see scss/components/table.scss.
+    // (vertical + horizontal dividers) — see packages/reference-css/src/components/table.scss.
     let mut html = String::from(r#"<table class="umd-table">"#);
 
     if rows.is_empty() {

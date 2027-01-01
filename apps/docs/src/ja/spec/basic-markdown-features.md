@@ -71,15 +71,15 @@ Output: <h1 id="h-1">見出し１</h1>
 
 ## 実装の主担当
 
-- `src/parser.rs`
-- `src/extensions/fence/code_block.rs`（言語クラスのパススルー・ファイル名）
-- `src/extensions/fence/normalize.rs`（`lang:filename` 記法の正規化）
-- `src/extensions/fence/protect.rs`（コード区間の保護・カラーサンプル検出）
-- `src/extensions/conflict_resolver.rs`
+- `crates/umd-core/src/parser.rs`
+- `crates/umd-core/src/extensions/fence/code_block.rs`（言語クラスのパススルー・ファイル名）
+- `crates/umd-core/src/extensions/fence/normalize.rs`（`lang:filename` 記法の正規化）
+- `crates/umd-core/src/extensions/fence/protect.rs`（コード区間の保護・カラーサンプル検出）
+- `crates/umd-core/src/extensions/conflict_resolver.rs`
 
 ## 主なテスト
 
-- `tests/commonmark.rs`
-- `tests/rendering_integration.rs`
-- `examples/test_output.rs`
-- `examples/code_block_extensions.rs`
+- `crates/umd-core/tests/commonmark.rs`
+- `crates/umd-core/tests/rendering_integration.rs`
+- `crates/umd-core/examples/test_output.rs`
+- `crates/umd-core/examples/code_block_extensions.rs`

@@ -9,7 +9,7 @@ use regex::Regex;
 
 /// Add the default `umd-list-table` class to every GFM `<table>` element.
 ///
-/// No vertical column dividers — see `scss/components/table.scss`.
+/// No vertical column dividers — see `packages/reference-css/src/components/table.scss`.
 /// PukiWiki-style UMD tables (with `|>` colspan / `|^` rowspan) get their
 /// own `umd-table` class directly in `table::umd::parser` instead, since
 /// they're built there, not via comrak's bare `<table>`.

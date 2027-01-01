@@ -199,14 +199,15 @@ author: Jane Doe
 Build WASM module:
 
 ```bash
-./build.sh release
-# Output: dist/umd.js, dist/umd_bg.wasm
+pnpm install
+pnpm run build
+# Output: packages/universal-markdown/dist/
 ```
 
 Use in JavaScript:
 
 ```javascript
-import init, { parse } from './dist/umd.js';
+import init, { parse } from 'universal-markdown';
 
 async function main() {
   await init();
@@ -251,7 +252,7 @@ exactly like `colorSwatch` above.
 - **Fully replaceable**: every field is a raw HTML string inserted verbatim,
   so if Iconify/Material Icons don't fit your app, override any or all of
   them with Bootstrap Icons, Font Awesome, an inline `<svg>`, or anything
-  else — see `Icons::default()` in `src/parser.rs` for the full field list
+  else — see `Icons::default()` in `crates/umd-core/src/parser.rs` for the full field list
   and default values.
 
 ---
@@ -494,11 +495,11 @@ Output: HTML + Frontmatter + Footnotes
 
 ### Key Components
 
-- **[src/lib.rs](src/lib.rs)** - Main entry point (`parse()`, `parse_with_frontmatter()`)
-- **[src/parser.rs](src/parser.rs)** - CommonMark + GFM parsing (comrak wrapper)
-- **[src/sanitizer.rs](src/sanitizer.rs)** - HTML escaping & XSS protection
-- **[src/frontmatter.rs](src/frontmatter.rs)** - YAML/TOML metadata extraction
-- **[src/extensions/](src/extensions/)** - UMD syntax implementations
+- **[crates/umd-core/src/lib.rs](crates/umd-core/src/lib.rs)** - Main entry point (`parse()`, `parse_with_frontmatter()`)
+- **[crates/umd-core/src/parser.rs](crates/umd-core/src/parser.rs)** - CommonMark + GFM parsing (comrak wrapper)
+- **[crates/umd-core/src/sanitizer.rs](crates/umd-core/src/sanitizer.rs)** - HTML escaping & XSS protection
+- **[crates/umd-core/src/frontmatter.rs](crates/umd-core/src/frontmatter.rs)** - YAML/TOML metadata extraction
+- **[crates/umd-core/src/extensions/](crates/umd-core/src/extensions/)** - UMD syntax implementations
   - `conflict_resolver.rs` - Marker-based pre/post-processing
   - `block_decorations.rs` - COLOR, SIZE, alignment prefixes
   - `inline_decorations.rs` - Semantic element functions
@@ -514,7 +515,7 @@ Output: HTML + Frontmatter + Footnotes
 
 ```text
 243 unit tests (core modules)
- 47 CSS class / HTML output integration tests (tests/rendering_integration.rs)
+ 47 CSS class / HTML output integration tests (crates/umd-core/tests/rendering_integration.rs)
  21 conflict resolution tests (syntax collision handling)
  18 commonmark compliance tests (specification adherence)
  14 comment syntax tests
@@ -523,7 +524,7 @@ Output: HTML + Frontmatter + Footnotes
   1 semantic integration test
 ```
 
-> Note: `tests/rendering_integration.rs` was named `bootstrap_integration.rs`
+> Note: `crates/umd-core/tests/rendering_integration.rs` was named `bootstrap_integration.rs`
 > until 2026-09 — a holdover from when UMD's decoration/utility classes were
 > modeled on Bootstrap 5's naming. It only asserts UMD's own `umd-*`
 > reference-CSS classes and has no Bootstrap dependency; it was renamed to

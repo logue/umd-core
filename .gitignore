@@ -2,12 +2,24 @@
 node_modules/
 .claude/
 
-# Rust
-/target/
-/dist/
+# Build / Cache
+.pnpm/crates/
+.rstack/
+!.rstack/hooks/
+
+# Copied from the root by `prepack` when packing a package
+packages/*/LICENSE
+packages/universal-markdown/README.md
+
+# Build output
+dist/
+/docs/
+doc_build/
+target/
 
 # Lockfiles / logs
 *.lock
+!Cargo.lock
 *.log
 # pnpm-lock.yaml # as you need to commit this file for reproducible builds
 # pnpm-workspace.yaml # as you need to commit this file for reproducible builds

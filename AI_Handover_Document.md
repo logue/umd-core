@@ -202,20 +202,19 @@ cargo build --release
 cargo install wasm-pack
 
 # リリースビルド
-./build.sh release
-# または
-./build.sh
+pnpm install
+pnpm run build
 
 # 開発ビルド
-./build.sh dev
+pnpm run build:dev
 ```
 
-WASMビルド後、`dist/`ディレクトリに以下のファイルが生成：
+WASMビルド後、`packages/universal-markdown/dist/`に以下のファイルが生成：
 
 - `umd.js` - JavaScriptバインディング
 - `umd.d.ts` - TypeScript型定義
 - `umd_bg.wasm` - WASMバイナリ
-- `package.json` - npmパッケージ情報
+- `umd-reference.css`、`fonts/` - 参照CSSとフォント
 
 ### テスト実行
 

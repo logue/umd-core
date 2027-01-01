@@ -11,6 +11,14 @@ This project is a mono-repo template combining a TypeScript frontend/base infras
 - **Type Generation**: tsify-next (For auto-generating TS types from Rust structs/enums)
 - **Wasm Build Tool**: wasm-pack (Managed via package.json scripts)
 
+### Repository Layout
+
+- `crates/umd-core`: the Rust crate (published to crates.io as `umd`), with its tests and examples.
+- `packages/universal-markdown`: the npm package. Its build compiles the crate to Wasm and bundles the reference CSS.
+- `packages/reference-css`: the reference stylesheet (Sass, private package).
+- `apps/docs`: the documentation site.
+- The repository root holds only workspace manifests and repository-wide checks. Build configs live in each package.
+
 ---
 
 ## 2. Formatting & Linting Conventions

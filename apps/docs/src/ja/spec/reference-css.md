@@ -1,6 +1,6 @@
 # Reference CSS
 
-UMDの参照CSSは、Rust/WASMコードとは分離した `scss/` を編集元にします。RsbuildとSassで `dist/umd-reference.css` を生成します。
+UMDの参照CSSは、Rust/WASMコードとは分離した `packages/reference-css/src/` を編集元にします。RsbuildとSassで `packages/reference-css/dist/umd-reference.css` を生成します。
 
 ## Build
 
@@ -9,7 +9,7 @@ pnpm install
 pnpm run build:css
 ```
 
-WASMとCSSをまとめてビルドする場合は、リポジトリルートの `./build.sh release` を実行します。
+WASMとCSSをまとめてビルドする場合は、リポジトリルートで `pnpm run build` を実行します。CSSは `packages/universal-markdown/dist/` にも取り込まれます。
 
 ## Host colors
 
