@@ -235,7 +235,7 @@ HTML + フロントマター + 脚注
 
 #### ドキュメント管理
 
-- `PLAN.md` が100行を超える場合は、実装済みセクションを `CHANGELOG.md` に移動
+- `PLAN.md` には未完了の作業だけを書き、終わった項目は `CHANGELOG.md` に移す
 - 複数のAIエージェント（Gemini, Grok等）での理解を想定した明確な文書を作成
 
 ### 何をどこで変更するか
@@ -372,7 +372,7 @@ UMD記法の `&bdi(ltr){content};`（必要に応じて `ltr` / `rtl`）を使�
 1. **Unit Tests**: 各モジュールの個別機能テスト
 2. **Integration Tests**: CSS クラス統合・構文競合・セマンティックHTML検証
 3. **ADR Tests**: 設計判断の記録にあるケース（`tests/adr.rs`）
-4. **CommonMark Tests**: CommonMark/GFM準拠テスト
+4. **CommonMark Tests**: 基本的なMarkdown記法が期待どおりに出力されるかのテスト（CommonMark互換は目標にしない）
 5. **Doctests**: ドキュメント内サンプルコードの整合チェック
 
 ---
@@ -382,7 +382,7 @@ UMD記法の `&bdi(ltr){content};`（必要に応じて `ltr` / `rtl`）を使�
 将来計画は以下の一次ドキュメントに集約します。
 
 - 未実装/提案: [planned-features.mdx](planned-features.mdx)
-- 実装計画・優先順位: [../PLAN.md](https://github.com/logue/umd-core/blob/master/PLAN.md)
+- 実装計画・優先順位: [PLAN.md](https://github.com/logue/umd-core/blob/master/PLAN.md)
 
 ---
 
