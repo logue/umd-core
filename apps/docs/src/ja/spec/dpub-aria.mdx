@@ -1,6 +1,8 @@
+import { IconIndicator } from '@c60/rspress/theme';
+
 # DPUB-ARIA 対応仕様
 
-**最終更新**: 2026年9月9日
+**最終更新**: 2027年1月1日
 
 このドキュメントは UMD の [Digital Publishing WAI-ARIA Module (DPUB-ARIA)](https://www.w3.org/TR/dpub-aria-1.1/) への対応方針と、現時点で仕様化するロールを定義します。
 
@@ -13,6 +15,8 @@ UMD は将来的に DPUB-ARIA 1.1 準拠を目標としますが、全ロール�
 ## 2. 仕様化済みロール
 
 ### 2.1 `doc-pagebreak` — ページブレーク
+
+<IconIndicator kind="not-started" label="未実装" />
 
 物理的なページ区切りを表すマーカーです。印刷・EPUB出力でのページ番号対応を想定しています。
 
@@ -48,6 +52,10 @@ pagebreak: iv ---
 
 ### 2.2 `doc-noteref` / `doc-footnote` — 脚注
 
+<IconIndicator kind="incomplete" label="一部実装" />
+
+脚注そのものは使えますが、現在の出力にDPUB-ARIAのロールは付きません。以下は予定している出力です。
+
 CommonMark の脚注構文（`[^n]`）を DPUB-ARIA ロール付きで出力します。
 
 **構文**（変更なし）
@@ -76,6 +84,8 @@ CommonMark の脚注構文（`[^n]`）を DPUB-ARIA ロール付きで出力し�
 
 ### 2.3 `doc-notice` / `doc-tip` / `doc-example` — コールアウトブロック
 
+<IconIndicator kind="succeeded" label="実装済み" />
+
 GFM Alert 風のコールアウトブロック（`> [!TYPE]`）に付与します。
 
 詳細は [`umd-extensions.md`](umd-extensions.md#ノート--コールアウトブロック) を参照してください。
@@ -89,6 +99,8 @@ GFM Alert 風のコールアウトブロック（`> [!TYPE]`）に付与しま�
 ---
 
 ## 3. 将来対応予定ロール
+
+<IconIndicator kind="pending" label="検討中" />
 
 以下はUMD構文との対応が想定されるロールです。構文・出力の詳細は未確定です。
 

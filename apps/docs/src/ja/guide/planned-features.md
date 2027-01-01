@@ -128,7 +128,7 @@
 
 > 🚧 **将来構想**
 
-詳細仕様は [template-engine-spec.md](../spec/template-engine-spec.md) を参照。
+詳細仕様は [template-engine-spec.mdx](../spec/template-engine-spec.mdx) を参照。
 
 ---
 

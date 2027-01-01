@@ -2,7 +2,7 @@
 
 Universal Markdown の各種仕様ドキュメントです。
 
-- [ファイル形式](file-format.md)
+- [ファイル形式](file-format.mdx)
 - [基本Markdown機能](basic-markdown-features.md)
 - [UMD拡張構文](umd-extensions.md)
 - [プラグインシステム](plugin-system.md)
@@ -12,6 +12,6 @@ Universal Markdown の各種仕様ドキュメントです。
 - [テーブル機能](table-features.md)
 - [コードブロック仕様](code-block-specification.md)
 - [コメント構文](comment-syntax.md)
-- [テンプレートエンジン仕様](template-engine-spec.md)
+- [テンプレートエンジン仕様](template-engine-spec.mdx)
 - [Reference CSS](reference-css.md)
-- [DPUB-ARIA対応仕様](dpub-aria.md)
+- [DPUB-ARIA対応仕様](dpub-aria.mdx)

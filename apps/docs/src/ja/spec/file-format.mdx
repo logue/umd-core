@@ -1,6 +1,8 @@
+import { IconIndicator } from '@c60/rspress/theme';
+
 # UMD ファイル形式仕様
 
-**最終更新**: 2026年9月9日
+**最終更新**: 2027年1月1日
 
 このドキュメントは `.umd`・`.umdt`・`.umdx` の**ファイル形式**を定義します。  
 UMDパーサー（umd-core）の内部動作については [`architecture.md`](../guide/architecture.md) を参照してください。
@@ -12,7 +14,7 @@ UMDパーサー（umd-core）の内部動作については [`architecture.md`](
 | 拡張子  | 用途                                                                         |
 | ------- | ---------------------------------------------------------------------------- |
 | `.umd`  | UMDドキュメント本文                                                          |
-| `.umdt` | UMDテンプレート（[`template-engine-spec.md`](template-engine-spec.md) 参照） |
+| `.umdt` | UMDテンプレート（[`template-engine-spec.mdx`](template-engine-spec.mdx) 参照） |
 | `.umdx` | バイナリアセットバンドル（画像・フォントなどを内包）                         |
 
 ---
@@ -39,6 +41,8 @@ UMDパーサー（umd-core）の内部動作については [`architecture.md`](
 
 **YAML形式**（`---`）
 
+<IconIndicator kind="succeeded" label="実装済み" />
+
 ```yaml
 ---
 title: "ドキュメントタイトル"
@@ -48,6 +52,8 @@ type: article
 
 **TSON形式**（`***`、推奨）
 
+<IconIndicator kind="not-started" label="未実装" />
+
 ```umd
 ***
 title: "ドキュメントタイトル"
@@ -55,7 +61,7 @@ type: "article"
 ***
 ```
 
-TSONはUMD推奨フォーマットですが、型定義が未確定の間はYAMLも同等に有効です。  
+TSONはUMDの推奨フォーマットになる予定ですが、現在のパーサーは対応していません。当面はYAMLを使ってください。  
 開始デリミタ（`---` または `***`）がファイル先頭行になければフロントマターなしとみなし、パーサーはエラーを返します。
 
 ### 3.2 フィールド定義
@@ -189,7 +195,7 @@ key: value
 
 ボトムマターの具体的な用途は未確定です。現時点で想定している候補を示します。
 
-- **テンプレートエンジンの親方向バインディング**: `.umdt` テンプレートで子ドキュメントから親テンプレートへデータを渡す仕組みとして使用する可能性があります（詳細は [`template-engine-spec.md`](template-engine-spec.md) 策定時に決定）。
+- **テンプレートエンジンの親方向バインディング**: `.umdt` テンプレートで子ドキュメントから親テンプレートへデータを渡す仕組みとして使用する可能性があります（詳細は [`template-engine-spec.mdx`](template-engine-spec.mdx) 策定時に決定）。
 - **後処理メタデータ**: レンダリング後にホストアプリが付加する情報（生成日時・キャッシュキーなど）の格納領域。
 
 パーサーはボトムマターを検出した場合、フロントマターと同様にキー・値のマップとして返却します。解釈はホストアプリに委ねます。
@@ -198,7 +204,7 @@ key: value
 
 ## 6. `.umdt` テンプレートファイル
 
-`.umdt` の詳細は [`template-engine-spec.md`](template-engine-spec.md) を参照してください。フロントマターの形式は `.umd` と同じです。
+`.umdt` の詳細は [`template-engine-spec.mdx`](template-engine-spec.mdx) を参照してください。フロントマターの形式は `.umd` と同じです。
 
 ---
 
