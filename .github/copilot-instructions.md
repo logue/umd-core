@@ -74,8 +74,7 @@ cargo run --example test_plugin_extended
 
 Rust crate の公開関連は以下を一次情報として扱う：
 
-- `PUBLISHING.md` - crates.io 公開手順（事前確認、package確認、publish、公開後検証）
-- `RELEASE.md` - リリース運用（SemVer、タグ、リリースノート）
+- `AGENTS.md` の「Commits, Releases and Publishing」 - コミット規約、リリース・crates.io 公開手順
 - `CHANGELOG.md` - 変更履歴（Keep a Changelog 形式）
 - `SECURITY.md` - 脆弱性報告（GitHub Security Advisory）
 
@@ -84,7 +83,7 @@ Rust crate の公開関連は以下を一次情報として扱う：
 - 公開前に `cargo build --verbose && cargo test --verbose` を必須実行
 - 公開前に `cargo package -p umd --list` で同梱物を確認
 - 公開時は Rust crate のみを対象とし、`packages/universal-markdown` の npm 公開手順は本スコープ外
-- `README.md` は利用者向け概要、公開運用詳細は上記4文書へ分離する
+- `README.md` は利用者向け概要、公開運用詳細は上記3文書へ分離する
 
 ## ドキュメント体系
 
@@ -94,8 +93,7 @@ Rust crate の公開関連は以下を一次情報として扱う：
 - **[apps/docs/src/ja/guide/adr.md](../apps/docs/src/ja/guide/adr.md)** - システムや設計における重要な意思決定とその背景（「なぜその技術を選んだのか」）
 - **[PLAN.md](../PLAN.md)** - 未実装機能と実装計画
 - **[README.md](../README.md)** - プロジェクト概要とユーザー向けドキュメント
-- **[PUBLISHING.md](../PUBLISHING.md)** - crates.io 公開手順
-- **[RELEASE.md](../RELEASE.md)** - リリース運用手順
+- **[AGENTS.md](../AGENTS.md)** - 開発規約、コミット規約、リリース・公開手順
 - **[CHANGELOG.md](../CHANGELOG.md)** - 変更履歴
 - **[SECURITY.md](../SECURITY.md)** - セキュリティポリシー
 

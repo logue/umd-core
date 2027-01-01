@@ -399,7 +399,8 @@ umd-core/
 ├── rstack.config.ts        # リポジトリ共通のlint・整形設定
 ├── README.md               # プロジェクト概要
 ├── PLAN.md                 # 実装計画（未実装機能）
-├── WASM_BUILD.md           # WASMビルドガイド
+├── AGENTS.md               # 開発規約・リリース手順
+├── CHANGELOG.md            # 変更履歴
 ├── apps/
 │   └── docs/               # ドキュメントサイト（Rspress）
 ├── packages/
@@ -555,7 +556,7 @@ umd-core/
 
 #### ドキュメント管理
 
-- `PLAN.md` が100行を超える場合は、実装済みセクションを `docs/archive/` に移動するか削除
+- `PLAN.md` が100行を超える場合は、実装済みセクションを `CHANGELOG.md` に移動
 - 複数のAIエージェント（Gemini, Grok等）での理解を想定した明確な文書を作成
 
 ### 何をどこで変更するか

@@ -372,7 +372,7 @@ fn custom_plugin(args: &str, content: &str) -> String {
 - **[apps/docs/src/ja/guide/architecture.md](apps/docs/src/ja/guide/architecture.md)**: 技術アーキテクチャ
 - **[apps/docs/src/ja/guide/planned-features.md](apps/docs/src/ja/guide/planned-features.md)**: 計画機能
 - **[PLAN.md](PLAN.md)**: 開発計画と仕様変更履歴
-- **[WASM_BUILD.md](WASM_BUILD.md)**: WASMビルド手順
+- **[apps/docs/src/ja/guide/wasm-build.md](apps/docs/src/ja/guide/wasm-build.md)**: WASMビルド手順
 
 ---
 

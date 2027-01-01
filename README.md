@@ -458,8 +458,7 @@ CENTER:
 
 ## Publishing & Maintenance
 
-- **[PUBLISHING.md](PUBLISHING.md)** - crates.io publishing checklist and commands
-- **[RELEASE.md](RELEASE.md)** - SemVer and release operation guide
+- **[AGENTS.md](AGENTS.md)** - Development conventions, commit format, and release and publishing checklist
 - **[CHANGELOG.md](CHANGELOG.md)** - Project change history
 - **[SECURITY.md](SECURITY.md)** - Vulnerability reporting policy
 
