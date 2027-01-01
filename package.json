@@ -1,5 +1,6 @@
 {
-  "name": "umd-core-assets",
+  "$schema": "https://www.schemastore.org/package.json",
+  "name": "umd-monorepo",
   "private": true,
   "license": "Apache-2.0",
   "author": {
@@ -9,37 +10,34 @@
   },
   "type": "module",
   "scripts": {
-    "build": "./build.sh",
-    "build:css": "rs build && node scripts/build-css.mjs",
-    "dev:css": "rs dev",
+    "dev:css": "pnpm --filter @umd/reference-css run dev",
+    "dev:docs": "pnpm --filter @umd/docs run dev",
+    "build": "pnpm -r --filter './packages/*' run build",
+    "build:css": "pnpm --filter @umd/reference-css run build",
+    "build:dev": "pnpm run build:css && pnpm --filter universal-markdown run build:dev",
+    "build:docs": "pnpm --filter @umd/docs run build",
+    "test": "cargo test --workspace",
     "lint": "run-s 'lint:*' --",
+    "lint:annealer": "anyl --write .",
     "lint:rslint": "rs lint . --fix",
     "lint:prettier": "rs fmt .",
-    "test": "cargo test",
+    "clean": "pnpm -r --if-present run clean",
     "skills:install": "pnpm dlx skills@1.11.0 install --frozen-lockfile",
     "skills:check": "pnpm dlx skills@1.11.0 check",
     "skills:update": "pnpm dlx skills@1.11.0 update -p",
     "prepare": "rs hooks"
   },
-  "dependencies": {
-    "@sableclient/twemoji-font": "^1.1.2"
-  },
   "devDependencies": {
     "@eslint/markdown": "^9.1.0",
-    "@rsbuild/plugin-sass": "^2.1.1",
-    "@rsbuild/plugin-type-check": "^2.0.0",
-    "@rsdoctor/cli": "^2.0.5",
-    "@rsdoctor/rspack-plugin": "^1.6.5",
-    "@rspress/core": "^2.2.1",
     "@tsconfig/node-lts": "^26.0.1",
     "@types/node": "^26.6.12",
-    "cross-env": "^10.1.0",
-    "eslint-config-prettier": "^10.2.0",
+    "annealer": "^0.5.1",
+    "eslint-config-prettier": "^10.3.0",
     "eslint-plugin-yml": "^3.10.1",
-    "happy-dom": "^21.0.4",
     "npm-run-all2": "^9.1.0",
     "rimraf": "^6.1.7",
-    "rstack": "^0.10.3",
+    "rstack": "catalog:",
     "typescript": "^7.1.2"
-  }
+  },
+  "packageManager": "pnpm@12.31.0"
 }

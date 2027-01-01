@@ -60,17 +60,17 @@ pub struct ParseResult {
 
 ## 実装の主担当
 
-- `src/lib.rs`
-- `src/frontmatter.rs`
-- `src/parser.rs`
-- `src/extensions/conflict_resolver.rs`
+- `crates/umd-core/src/lib.rs`
+- `crates/umd-core/src/frontmatter.rs`
+- `crates/umd-core/src/parser.rs`
+- `crates/umd-core/src/extensions/conflict_resolver.rs`
 
 ## 主なテスト
 
-- `tests/base_url.rs`
-- `examples/test_frontmatter.rs`
-- `examples/test_footnotes.rs`
-- `examples/test_header_id.rs`
+- `crates/umd-core/tests/base_url.rs`
+- `crates/umd-core/examples/test_frontmatter.rs`
+- `crates/umd-core/examples/test_footnotes.rs`
+- `crates/umd-core/examples/test_header_id.rs`
 
 ## 既知の問題
 

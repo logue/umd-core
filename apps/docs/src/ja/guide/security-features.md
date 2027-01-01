@@ -41,11 +41,11 @@ Universal Markdown の入力保護と出力安全化に関する実装仕様で�
 
 ## 実装の主担当
 
-- `src/sanitizer.rs`
-- `src/extensions/conflict_resolver.rs`
-- `src/lib.rs`
+- `crates/umd-core/src/sanitizer.rs`
+- `crates/umd-core/src/extensions/conflict_resolver.rs`
+- `crates/umd-core/src/lib.rs`
 
 ## 主なテスト
 
-- `src/sanitizer.rs` 内テスト
-- `tests/conflict_resolution.rs`
+- `crates/umd-core/src/sanitizer.rs` 内テスト
+- `crates/umd-core/tests/conflict_resolution.rs`

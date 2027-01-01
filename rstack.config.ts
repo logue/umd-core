@@ -1,61 +1,11 @@
-import { pluginSass } from '@rsbuild/plugin-sass';
-import { pluginTypeCheck } from '@rsbuild/plugin-type-check';
-//import { RsdoctorRspackPlugin } from '@rsdoctor/rspack-plugin';
 import { define } from 'rstack';
-
-import { readFileSync } from 'node:fs';
 
 import markdownPlugin from '@eslint/markdown';
 import prettierPlugin from 'eslint-config-prettier';
 import { configs as yamlConfigs } from 'eslint-plugin-yml';
 
-/**
- * The UMD name is used for the global variable name when the library
- * is included via a <script> tag.
- * DO NOT use kebab-case or snake_case for the UMD name.
- * Use camelCase or PascalCase instead.
- *
- * For example, if your library is called "my-library", you might use
- * "MyLibrary" as the UMD name.
- * Then, name might be used in the following way:
- *
- * @example
- * <script src="https://cdn.jsdelivr.net/npm/your-library@1.0.0/dist/index.umd.js"></script>
- * <script>
- *   const myLibrary = window.umdName;
- * </script>
- */
-const _umdName = 'UniversalMarkdown'; // CHANGE THIS to your library's global variable name.
-
-/** Parse package.json content */
-const pkg = JSON.parse(readFileSync('./package.json', 'utf-8')) as {
-  name: string;
-  description: string;
-  author: {
-    name: string;
-    email: string;
-  };
-  license: string;
-  version: string;
-  homepage: string;
-};
-
-const buildDate = new Date().toISOString();
-const _bannerText = `/**
-* ${pkg.name}
-*
-* @description ${pkg.description}
-* @author ${pkg.author.name} <${pkg.author.email}>
-* @license ${pkg.license}
-* @version ${pkg.version}
-* @see {@link ${pkg.homepage}}
-*/
-`;
-
-const _createBuildDefines = () => ({
-  'import.meta.env.APP_VERSION': JSON.stringify(pkg.version),
-  'import.meta.env.BUILD_DATE': JSON.stringify(buildDate)
-});
+// Repository-wide checks only. Build and documentation configs live in each
+// workspace package (`packages/*`, `apps/*`).
 
 const IGNORE_PATTERNS = [
   // AI agents skill docs.
@@ -93,143 +43,8 @@ const TEST_FILES = ['**/*.{test,spec}.{ts,mts,tsx,js,mjs,jsx}'];
 const DOC_FILES = ['**/*.{md,mdx}'];
 const YAML_FILES = ['**/*.{yml,yaml}'];
 
-/**
- * Rslib Config
- * @see {@link https://rslib.rs/config/ | Rslib Config}
- * /
-define.lib({
-  plugins: [pluginTypeCheck()],
-  banner: {
-    css: bannerText,
-    dts: bannerText,
-    js: bannerText
-  },
-  bundle: true,
-  syntax: 'esnext',
-  output: {
-    target: 'node',
-    autoExternal: true
-  },
-  lib: [
-    {
-      format: 'esm',
-      dts: {
-        // isolated: true,  // SWC fast_dts
-        bundle: false,
-        autoExtension: true,
-        tsgo: true // Enable TypeScript 7 native compiler
-      },
-      output: {
-        filename: {
-          js: 'index.es.js'
-        },
-        sourceMap: true
-      }
-    },
-    {
-      // Compatibility-only browser build. npm consumers should prefer the ESM entry
-      // above, which is the default package export and the primary distribution target.
-      format: 'umd',
-      output: {
-        cleanDistPath: false,
-        filename: {
-          js: 'index.umd.js'
-        },
-        minify: true,
-        sourceMap: false
-      },
-      syntax: 'es2020',
-      umdName
-    }
-  ],
-  source: {
-    define: createBuildDefines(),
-    tsconfigPath: './tsconfig.rslib.json'
-  },
-  tools: {
-    rspack: {
-      plugins: [
-        // Only register the plugin when RSDOCTOR is true, as the plugin will increase the build time.
-        process.env.RSDOCTOR &&
-        new RsdoctorRspackPlugin({
-          // plugin options
-          // @see {@link https://rsdoctor.rs/guide/start/features | Rsdoctor Docs}
-          output: {
-            // Do not output report in dist dir.
-            reportDir: '.rstack/'
-          }
-        })
-      ].filter(Boolean)
-    }
-  }
-});
-*/
-
-/**
- * Rsbuild (Demo application) config
- * @see {@link https://rsbuild.rs/config | Rsbuild Config}
- */
-define.app({
-  plugins: [pluginTypeCheck(), pluginSass()],
-  source: {
-    entry: {
-      'umd-reference': './scss/umd-reference.scss'
-    }
-  },
-  output: {
-    target: 'web',
-    distPath: {
-      root: './dist'
-    },
-    cleanDistPath: false,
-    sourceMap: false,
-    filename: {
-      css: '[name].css',
-      font: '[name][ext]'
-    }
-  }
-});
-
-/**
- * Rspress Config
- * To use this, you will need to install @rspress/core separately.
- *
- * @see {@link https://rstack.rs/guide/cli/doc | Doc Config}
- * @see {@link https://rspress.rs/api/ | Rspress Config}
- * /
-define.doc({
-  // Directory settings
-  root: 'src-docs',
-  outDir: 'docs',
-  // If the package name and repository name are different, correct them as needed.
-  base: `/${pkg.name.slice(pkg.name.lastIndexOf('/') + 1)}/`,
-  // Site information settings
-  title: pkg.name,
-  description: pkg.description,
-  head: [['meta', { name: 'author', content: pkg.author.name }]],
-  lang: 'en',
-  locales: [
-    {
-      lang: 'en',
-      label: 'English',
-      title: 'My Site',
-      description: 'My site description'
-    }
-  ],
-  // generate llms.txt
-  llms: true
-});
-*/
-
-/**
- * Rstest Config
- * @see {@link https://rstest.rs/config/ | Rstest Config}
- */
-define.test({
-  source: {
-    tsconfigPath: './tsconfig.rstest.json'
-  }
-});
+/** TypeScript projects for type-aware linting. */
+const TS_PROJECTS = ['./tsconfig.node.json', './apps/*/tsconfig.*.json'];
 
 /**
  * Rslint Config
@@ -252,20 +67,17 @@ define.lint(
     jsxA11yPlugin
   }) => [
     {
-      ignores: IGNORE_PATTERNS,
+      // `ignores` must live in its own object to act as a global ignore.
+      ignores: IGNORE_PATTERNS
+    },
+    {
       languageOptions: {
-        lobals: {
+        globals: {
           ...globals.browser,
           ...globals.nodeBuiltin
         },
         parserOptions: {
-          project: [
-            './tsconfig.node.json',
-            './tsconfig.rsbuild.json'
-            //'./tsconfig.rslib.json',
-            //'./tsconfig.rspress.json',
-            //'./tsconfig.rstest.json'
-          ]
+          project: TS_PROJECTS
         }
       }
     },
@@ -363,13 +175,7 @@ define.lint(
       settings: {
         'import/resolver': {
           typescript: {
-            project: [
-              './tsconfig.node.json',
-              './tsconfig.rsbuild.json'
-              //'./tsconfig.rspress.json',
-              //'./tsconfig.rslib.json',
-              //'./tsconfig.rstest.json'
-            ]
+            project: TS_PROJECTS
           }
         }
       }

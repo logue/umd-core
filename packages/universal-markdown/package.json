@@ -1,0 +1,62 @@
+{
+  "$schema": "https://www.schemastore.org/package.json",
+  "name": "universal-markdown",
+  "version": "0.2.0",
+  "description": "Universal Markdown - A post-Markdown superset with semantic HTML and extensible syntax",
+  "keywords": [
+    "markdown",
+    "parser",
+    "commonmark",
+    "html",
+    "wasm"
+  ],
+  "homepage": "https://github.com/logue/umd-core",
+  "bugs": {
+    "url": "https://github.com/logue/umd-core/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/logue/umd-core.git",
+    "directory": "packages/universal-markdown"
+  },
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Logue",
+    "email": "logue@hotmail.co.jp",
+    "url": "https://logue.dev/"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/umd.d.ts",
+      "default": "./dist/umd.js"
+    },
+    "./umd.js": {
+      "types": "./dist/umd.d.ts",
+      "default": "./dist/umd.js"
+    },
+    "./umd_bg.wasm": {
+      "types": "./dist/umd_bg.wasm.d.ts",
+      "default": "./dist/umd_bg.wasm"
+    },
+    "./umd-reference.css": "./dist/umd-reference.css",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/umd.js",
+  "types": "./dist/umd.d.ts",
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:dev": "node scripts/build.mjs --dev",
+    "clean": "rimraf dist",
+    "prepack": "cp ../../README.md ../../LICENSE ."
+  },
+  "devDependencies": {
+    "@umd/reference-css": "workspace:*"
+  }
+}

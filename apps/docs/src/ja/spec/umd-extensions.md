@@ -36,7 +36,7 @@ Universal Markdown 独自の構文拡張をまとめた仕様です。
 右から左に書く言語でも、"start"/"end"（または"block-start"/"block-end"）は
 自動的に反転しますが、`LEFT`/`TOP`のような物理名称は反転しないため、この
 表記に統一しています（CSS論理プロパティとの対応は
-[PLAN.md の「CSS 論理プロパティ方針」](../../../../PLAN.md) 参照）。
+[PLAN.md の「CSS 論理プロパティ方針」](https://github.com/logue/umd-core/blob/main/PLAN.md) 参照）。
 
 なお、テーブル/プラグインをブロック単位で配置する記法
 （`END:`/`CENTER:`などの直後に表やプラグインを続ける書き方。詳細は
@@ -89,7 +89,7 @@ GFM Alert 風の `> [!TYPE]` ブロック引用を、`<aside class="umd-note umd
 （`note` / `tip` / `important` / `warning` / `caution` / `must` / `recommend` /
 `dont` / `never` / `example` フィールド）のアイコン HTML が挿入されます。CSS の
 `content` によるアイコン表示ではなく、この HTML が実際に挿入される点に注意してください
-（`scss/components/note.scss` は配色のみを担当）。
+（`packages/reference-css/src/components/note.scss` は配色のみを担当）。
 
 アイコンの既定値・差し替え方法・Iconify スクリプトの埋め込み要否については
 [media-tags.md の `icons` オプション](media-tags.md#icons)を参照してください
@@ -109,19 +109,19 @@ GFM Alert 風の `> [!TYPE]` ブロック引用を、`<aside class="umd-note umd
 
 ## 実装の主担当
 
-- `src/extensions/inline/notation.rs`（`%%text%%`、`||text||`、`__text__`）
-- `src/extensions/plugins/inline.rs`（`&math`/`&popover`を含む標準インライン
+- `crates/umd-core/src/extensions/inline/notation.rs`（`%%text%%`、`||text||`、`__text__`）
+- `crates/umd-core/src/extensions/plugins/inline.rs`（`&math`/`&popover`を含む標準インライン
   プラグイン、`&function()`の保護・復元）
-- `src/extensions/plugins/block.rs`（`@math`/`@popover`を含む標準ブロック
+- `crates/umd-core/src/extensions/plugins/block.rs`（`@math`/`@popover`を含む標準ブロック
   プラグイン）
-- `src/extensions/block_decoration.rs`（`COLOR()`/`SIZE()`/`TRUNCATE:`）
-- `src/extensions/alignment.rs`（`START`/`CENTER`/`END`/`JUSTIFY`等の配置）
-- `src/extensions/conflict_resolver.rs`
-- `src/extensions/nested_blocks.rs`
+- `crates/umd-core/src/extensions/block_decoration.rs`（`COLOR()`/`SIZE()`/`TRUNCATE:`）
+- `crates/umd-core/src/extensions/alignment.rs`（`START`/`CENTER`/`END`/`JUSTIFY`等の配置）
+- `crates/umd-core/src/extensions/conflict_resolver.rs`
+- `crates/umd-core/src/extensions/nested_blocks.rs`
 
 ## 主なテスト
 
-- `tests/rendering_integration.rs`
-- `tests/conflict_resolution.rs`
-- `tests/test_semantic_integration.rs`
-- `examples/test_reference_css.rs`
+- `crates/umd-core/tests/rendering_integration.rs`
+- `crates/umd-core/tests/conflict_resolution.rs`
+- `crates/umd-core/tests/test_semantic_integration.rs`
+- `crates/umd-core/examples/test_reference_css.rs`

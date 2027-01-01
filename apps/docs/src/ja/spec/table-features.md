@@ -13,7 +13,7 @@ Universal Markdown のテーブル関連機能です。
 外部CSSフレームワークの `table-striped`/`table-hover`/`table-dark` のような装飾バリエーションは
 サポートしません。縦線の有無はどちらの構文で書いたかで決まる固定の性質であり、
 オプションで切り替えるものではないため、`table-bordered`/`table-borderless`も
-非対応です。スタイル定義は[`scss/components/table.scss`](../../scss/components/table.scss)参照。
+非対応です。スタイル定義は[`packages/reference-css/src/components/table.scss`](https://github.com/logue/umd-core/blob/main/packages/reference-css/src/components/table.scss)参照。
 
 ## UMDテーブル拡張
 
@@ -32,7 +32,7 @@ Universal Markdown のテーブル関連機能です。
 
 配置プレフィックスは物理方向（`LEFT`/`RIGHT`/`TOP`/`BOTTOM`）ではなく論理方向の名称です。
 `block_decorations.rs`の段落装飾（[umd-extensions.md](umd-extensions.md)参照）と同じ命名規則で、
-`scss/utilities/text.scss`の`umd-start`/`umd-end`/`umd-v-start`等のクラスにそのまま対応します。
+`packages/reference-css/src/utilities/text.scss`の`umd-start`/`umd-end`/`umd-v-start`等のクラスにそのまま対応します。
 
 `COLOR()`/`SIZE()`は値のパレット・クラス名規則をインラインプラグイン`&color()`/`&size()`と共有します（`decoration_values.rs`）。
 
@@ -50,16 +50,16 @@ UMDリファレンスCSSへ移行したことで、外部フレームワーク�
 
 ## 実装の主担当
 
-- `src/extensions/table/umd/`（UMDテーブルのパース・セル連結・セル装飾）
-- `src/extensions/table/gfm.rs`（GFMテーブルの既定クラス・UMDテーブル
+- `crates/umd-core/src/extensions/table/umd/`（UMDテーブルのパース・セル連結・セル装飾）
+- `crates/umd-core/src/extensions/table/gfm.rs`（GFMテーブルの既定クラス・UMDテーブル
   マーカー復元）
-- `src/extensions/alignment.rs`（テーブルセルの配置プレフィックス、
+- `crates/umd-core/src/extensions/alignment.rs`（テーブルセルの配置プレフィックス、
   GFM/UMD双方で共有）
-- `src/extensions/conflict_resolver.rs`
+- `crates/umd-core/src/extensions/conflict_resolver.rs`
 
 ## 主なテスト
 
-- `tests/rendering_integration.rs`
-- `examples/test_table_colspan.rs`
-- `examples/test_comrak_table.rs`
-- `examples/test_table_comparison.rs`
+- `crates/umd-core/tests/rendering_integration.rs`
+- `crates/umd-core/examples/test_table_colspan.rs`
+- `crates/umd-core/examples/test_comrak_table.rs`
+- `crates/umd-core/examples/test_table_comparison.rs`

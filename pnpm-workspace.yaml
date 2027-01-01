@@ -6,8 +6,66 @@ packages:
 # Version selection is delegated to package.json constraints.
 minimumReleaseAge: 0
 
+catalog:
+  rstack: ^0.11.0
+
 cargo:
   enabled: true
 
-catalog:
-  rstack: ^0.10.3
+# Dependency build scripts that are not needed here
+permissions:
+  '@c60/rspress':
+    skills: true
+  '@carbon/colors':
+    build: false
+  '@carbon/feature-flags':
+    build: false
+  '@carbon/grid':
+    build: false
+  '@carbon/icon-helpers':
+    build: false
+  '@carbon/icons':
+    build: false
+  '@carbon/layout':
+    build: false
+  '@carbon/motion':
+    build: false
+  '@carbon/styles':
+    build: false
+  '@carbon/themes':
+    build: false
+  '@carbon/type':
+    build: false
+  '@carbon/utilities':
+    build: false
+  '@carbon/web-components':
+    build: false
+  '@ibm/plex':
+    build: false
+  '@ibm/plex-mono':
+    build: false
+  '@ibm/plex-sans':
+    build: false
+  '@ibm/plex-sans-arabic':
+    build: false
+  '@ibm/plex-sans-devanagari':
+    build: false
+  '@ibm/plex-sans-hebrew':
+    build: false
+  '@ibm/plex-sans-thai':
+    build: false
+  '@ibm/plex-sans-thai-looped':
+    build: false
+  '@ibm/plex-serif':
+    build: false
+  '@parcel/watcher':
+    build: false
+  '@rspress/core':
+    skills:
+      [
+        rspress-best-practices,
+        rspress-description-generator,
+        rspress-docs-generator
+      ]
+  rstack:
+    skills: true

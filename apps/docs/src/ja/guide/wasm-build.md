@@ -1,4 +1,4 @@
-# WASM Build Instructions
+# WASMビルド
 
 Universal Markdown (UMD) はWebAssemblyとしてビルドできます。
 
@@ -14,29 +14,30 @@ cargo install wasm-pack
 ### リリースビルド（本番用）
 
 ```bash
-./build.sh release
-# または
-./build.sh
+pnpm install
+pnpm run build
 ```
 
 ### 開発ビルド（デバッグ用）
 
 ```bash
-./build.sh dev
+pnpm run build:dev
 ```
 
 ## 生成されるファイル
 
-`dist/`ディレクトリに以下のファイルが生成されます：
+`packages/universal-markdown/dist/`に以下のファイルが生成されます：
 
 - `umd.js` - JavaScriptバインディング
 - `umd.d.ts` - TypeScript型定義
 - `umd_bg.wasm` - WASMバイナリ
-- `package.json` - npmパッケージ情報
+- `umd-reference.css`、`fonts/` - 参照CSSとフォント（`packages/reference-css`から取り込み）
 
 ## 使用例
 
 ### ブラウザから直接使用
+
+バンドラーを使わない場合は、`universal-markdown` をビルドした `dist/umd.js` のURLに置き換えてください。
 
 ```html
 <!DOCTYPE html>
@@ -55,7 +56,7 @@ This is **bold** and *italic* text.
     <div id="output"></div>
 
     <script type="module">
-      import init, { parse } from './dist/umd.js';
+      import init, { parse } from 'universal-markdown';
 
       await init();
 
@@ -72,10 +73,15 @@ This is **bold** and *italic* text.
 ### Node.jsから使用
 
 ```javascript
-import init, { parse } from './dist/umd.js';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+
+import init, { parse } from 'universal-markdown';
 
 async function main() {
-  await init();
+  // Node.jsのfetchはfile: URLを読めないため、WASMを直接渡す
+  const wasm = import.meta.resolve('universal-markdown/umd_bg.wasm');
+  await init({ module_or_path: await readFile(fileURLToPath(wasm)) });
 
   const input = `
 # UMD Example
@@ -96,7 +102,7 @@ main();
 ### TypeScript
 
 ```typescript
-import init, { parse } from './dist/umd.js';
+import init, { parse } from 'universal-markdown';
 
 async function parseMarkdown(source: string): Promise<string> {
   await init();
@@ -134,5 +140,6 @@ cargo update
 
 # クリーンビルド
 cargo clean
-./build.sh
+pnpm run clean
+pnpm run build
 ```

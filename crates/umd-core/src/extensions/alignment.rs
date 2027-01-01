@@ -2,7 +2,7 @@
 //! plugins: `START`/`CENTER`/`END`/`JUSTIFY` (inline-direction) and
 //! `V-START`/`V-CENTER`/`V-END`/`BASELINE` (block-direction).
 //!
-//! These are logical-direction names (matching `scss/utilities/text.scss`),
+//! These are logical-direction names (matching `packages/reference-css/src/utilities/text.scss`),
 //! not physical `LEFT`/`RIGHT`/`TOP`/`BOTTOM` — under `dir="rtl"` or vertical
 //! writing modes, "start" and "end" (or "block-start"/"block-end") flip
 //! automatically, whereas a hardcoded `LEFT`/`TOP` would not. See PLAN.md's
@@ -185,7 +185,7 @@ pub(crate) fn apply_pending_code_block_placement(html: &str) -> String {
 /// for UMD tables and block plugins (@function), and (via
 /// `CODE_BLOCK_PLACEMENT`/`apply_pending_code_block_placement`) preceding a
 /// fenced code block. Logical-direction names (matching
-/// block_decoration.rs's paragraph alignment and scss/utilities/text.scss),
+/// block_decoration.rs's paragraph alignment and packages/reference-css/src/utilities/text.scss),
 /// not physical LEFT:/RIGHT:.
 ///
 /// # Arguments
@@ -308,7 +308,7 @@ pub fn apply_block_placement(html: &str) -> String {
 ///
 /// Detects alignment prefixes in table cells and adds `umd-v-*` alignment
 /// classes (logical-direction names, matching block_decoration.rs and
-/// scss/utilities/text.scss — not physical TOP:/BOTTOM:).
+/// packages/reference-css/src/utilities/text.scss — not physical TOP:/BOTTOM:).
 /// Note: GFM tables are handled by comrak without extensions.
 /// UMD tables have their own cell spanning and decoration support.
 pub(crate) fn process_table_cell_alignment(html: &str) -> String {

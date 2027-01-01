@@ -8,7 +8,7 @@
  *     by comrak and classed in conflict_resolver.rs -> <table class="umd-list-table">
  *     Horizontal row dividers only, no vertical lines between columns.
  *   - PukiWiki-style UMD tables (support `|>` colspan / `|^` rowspan),
- *     rendered by src/extensions/table/umd/parser.rs -> <table class="umd-table">
+ *     rendered by crates/umd-core/src/extensions/table/umd/parser.rs -> <table class="umd-table">
  *     Full grid: horizontal AND vertical dividers.
  *
  * Design follows Bootstrap's table conventions (spacing, borders, header
@@ -28,9 +28,9 @@
 
 :where(.umd-list-table),
 :where(.umd-table) {
-  border-collapse: collapse;
   inline-size: 100%;
   margin-block-end: 1rem;
+  border-collapse: collapse;
 }
 
 :where(.umd-list-table th),

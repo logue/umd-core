@@ -8,9 +8,9 @@ Universal Markdown のコメント除去仕様です。
 
 コメントは Markdown パース前の前処理で除去されます。
 
-- 実装: `src/extensions/preprocessor.rs` (`remove_comments`)
-- 実行位置: `src/extensions/conflict_resolver.rs` の前処理フロー内
-- 主なテスト: `tests/comments.rs`
+- 実装: `crates/umd-core/src/extensions/preprocessor.rs` (`remove_comments`)
+- 実行位置: `crates/umd-core/src/extensions/conflict_resolver.rs` の前処理フロー内
+- 主なテスト: `crates/umd-core/tests/comments.rs`
 
 ## サポート構文
 

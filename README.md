@@ -38,14 +38,14 @@ Minimum requirements:
 - ✅ **CommonMark Compliant** (~75%+ specification compliance)
 - ✅ **GFM Extensions** (tables, strikethrough, task lists, footnotes)
 - ✅ **HTML5 Semantic Tags** (optimized for accessibility and SEO)
-- ✅ **Reference CSS** (`umd-*` utility classes, no required framework dependency — see [docs/spec/reference-css.md](docs/spec/reference-css.md))
+- ✅ **Reference CSS** (`umd-*` utility classes, no required framework dependency — see [apps/docs/src/ja/spec/reference-css.md](apps/docs/src/ja/spec/reference-css.md))
 
 ### Media & Content
 
 - ✅ **Auto-detect Media Files**: `![alt](url)` intelligently becomes `<video>`, `<audio>`, `<picture>`, or download link based on file extension
 - ✅ **Semantic HTML Elements**: `&ruby()`, `&sup()`, `&time()`, etc.
 - ✅ **Definition Lists**: `:term|definition` syntax with block-level support
-- ✅ **Code Blocks**: Class-based language output (`<code class="language-*">`), always wrapped in `<figure class="umd-code-block">` — syntax highlighting and language-specific rendering (Mermaid, GeoJSON, etc.) are a host application concern, see [docs/code-block-extensions.md](docs/code-block-extensions.md)
+- ✅ **Code Blocks**: Class-based language output (`<code class="language-*">`), always wrapped in `<figure class="umd-code-block">` — syntax highlighting and language-specific rendering (Mermaid, GeoJSON, etc.) are a host application concern, see [apps/docs/src/ja/guide/code-block-extensions.md](apps/docs/src/ja/guide/code-block-extensions.md)
 
 ### Tables & Layout
 
@@ -109,7 +109,7 @@ a.umd-idn-warning-link {
 
 ### Code Block Specification
 
-UMD code blocks are metadata-only in core: umd-core never highlights or renders code, it only wraps and passes the language class through. See [docs/code-block-extensions.md](docs/code-block-extensions.md) for the full picture, including how a host application is expected to add syntax highlighting or render `mermaid`/`geojson`/etc. blocks.
+UMD code blocks are metadata-only in core: umd-core never highlights or renders code, it only wraps and passes the language class through. See [apps/docs/src/ja/guide/code-block-extensions.md](apps/docs/src/ja/guide/code-block-extensions.md) for the full picture, including how a host application is expected to add syntax highlighting or render `mermaid`/`geojson`/etc. blocks.
 
 Input:
 
@@ -147,7 +147,7 @@ document
   .forEach(el => Prism.highlightElement(el));
 ```
 
-A host that wants to render specific languages itself (Mermaid diagrams, GeoJSON maps, etc.) detects those languages by class and replaces the block — see [docs/code-block-extensions.md](docs/code-block-extensions.md) for the recommended pattern (keep the original `<pre><code>` in the DOM, hidden, for a "view source" fallback).
+A host that wants to render specific languages itself (Mermaid diagrams, GeoJSON maps, etc.) detects those languages by class and replaces the block — see [apps/docs/src/ja/guide/code-block-extensions.md](apps/docs/src/ja/guide/code-block-extensions.md) for the recommended pattern (keep the original `<pre><code>` in the DOM, hidden, for a "view source" fallback).
 
 ---
 
@@ -199,14 +199,15 @@ author: Jane Doe
 Build WASM module:
 
 ```bash
-./build.sh release
-# Output: dist/umd.js, dist/umd_bg.wasm
+pnpm install
+pnpm run build
+# Output: packages/universal-markdown/dist/
 ```
 
 Use in JavaScript:
 
 ```javascript
-import init, { parse } from './dist/umd.js';
+import init, { parse } from 'universal-markdown';
 
 async function main() {
   await init();
@@ -251,7 +252,7 @@ exactly like `colorSwatch` above.
 - **Fully replaceable**: every field is a raw HTML string inserted verbatim,
   so if Iconify/Material Icons don't fit your app, override any or all of
   them with Bootstrap Icons, Font Awesome, an inline `<svg>`, or anything
-  else — see `Icons::default()` in `src/parser.rs` for the full field list
+  else — see `Icons::default()` in `crates/umd-core/src/parser.rs` for the full field list
   and default values.
 
 ---
@@ -426,7 +427,7 @@ foreach ($nodes as $tpl) {
 }
 ```
 
-See full examples: [`docs/spec/plugin-system.md`](docs/spec/plugin-system.md)
+See full examples: [`apps/docs/src/ja/spec/plugin-system.md`](apps/docs/src/ja/spec/plugin-system.md)
 
 ### Tables with Cell Spanning
 
@@ -448,17 +449,16 @@ CENTER:
 
 ## Documentation
 
-- **[docs/README.md](docs/README.md)** - Documentation index (entry point)
-- **[docs/architecture.md](docs/architecture.md)** - System architecture, processing pipeline, component details, developer guide
-- **[docs/implemented-features.md](docs/implemented-features.md)** - Complete reference of implemented features
-- **[docs/planned-features.md](docs/planned-features.md)** - Roadmap for planned features
+- **[apps/docs/src/ja/index.md](apps/docs/src/ja/index.md)** - Documentation index (entry point)
+- **[apps/docs/src/ja/guide/architecture.md](apps/docs/src/ja/guide/architecture.md)** - System architecture, processing pipeline, component details, developer guide
+- **[apps/docs/src/ja/guide/implemented-features.md](apps/docs/src/ja/guide/implemented-features.md)** - Complete reference of implemented features
+- **[apps/docs/src/ja/guide/planned-features.md](apps/docs/src/ja/guide/planned-features.md)** - Roadmap for planned features
 - **[PLAN.md](PLAN.md)** - Implementation status and milestone tracking
 - **[.github/copilot-instructions.md](.github/copilot-instructions.md)** - AI agent quick reference for development
 
 ## Publishing & Maintenance
 
-- **[PUBLISHING.md](PUBLISHING.md)** - crates.io publishing checklist and commands
-- **[RELEASE.md](RELEASE.md)** - SemVer and release operation guide
+- **[AGENTS.md](AGENTS.md)** - Development conventions, commit format, and release and publishing checklist
 - **[CHANGELOG.md](CHANGELOG.md)** - Project change history
 - **[SECURITY.md](SECURITY.md)** - Vulnerability reporting policy
 
@@ -494,11 +494,11 @@ Output: HTML + Frontmatter + Footnotes
 
 ### Key Components
 
-- **[src/lib.rs](src/lib.rs)** - Main entry point (`parse()`, `parse_with_frontmatter()`)
-- **[src/parser.rs](src/parser.rs)** - CommonMark + GFM parsing (comrak wrapper)
-- **[src/sanitizer.rs](src/sanitizer.rs)** - HTML escaping & XSS protection
-- **[src/frontmatter.rs](src/frontmatter.rs)** - YAML/TOML metadata extraction
-- **[src/extensions/](src/extensions/)** - UMD syntax implementations
+- **[crates/umd-core/src/lib.rs](crates/umd-core/src/lib.rs)** - Main entry point (`parse()`, `parse_with_frontmatter()`)
+- **[crates/umd-core/src/parser.rs](crates/umd-core/src/parser.rs)** - CommonMark + GFM parsing (comrak wrapper)
+- **[crates/umd-core/src/sanitizer.rs](crates/umd-core/src/sanitizer.rs)** - HTML escaping & XSS protection
+- **[crates/umd-core/src/frontmatter.rs](crates/umd-core/src/frontmatter.rs)** - YAML/TOML metadata extraction
+- **[crates/umd-core/src/extensions/](crates/umd-core/src/extensions/)** - UMD syntax implementations
   - `conflict_resolver.rs` - Marker-based pre/post-processing
   - `block_decorations.rs` - COLOR, SIZE, alignment prefixes
   - `inline_decorations.rs` - Semantic element functions
@@ -514,7 +514,7 @@ Output: HTML + Frontmatter + Footnotes
 
 ```text
 243 unit tests (core modules)
- 47 CSS class / HTML output integration tests (tests/rendering_integration.rs)
+ 47 CSS class / HTML output integration tests (crates/umd-core/tests/rendering_integration.rs)
  21 conflict resolution tests (syntax collision handling)
  18 commonmark compliance tests (specification adherence)
  14 comment syntax tests
@@ -523,7 +523,7 @@ Output: HTML + Frontmatter + Footnotes
   1 semantic integration test
 ```
 
-> Note: `tests/rendering_integration.rs` was named `bootstrap_integration.rs`
+> Note: `crates/umd-core/tests/rendering_integration.rs` was named `bootstrap_integration.rs`
 > until 2026-09 — a holdover from when UMD's decoration/utility classes were
 > modeled on Bootstrap 5's naming. It only asserts UMD's own `umd-*`
 > reference-CSS classes and has no Bootstrap dependency; it was renamed to
@@ -586,7 +586,7 @@ cargo test --test rendering_integration   # CSS class / HTML output tests only
 
 Contributions welcome! Please:
 
-1. Read [docs/architecture.md](docs/architecture.md) for system design
+1. Read [apps/docs/src/ja/guide/architecture.md](apps/docs/src/ja/guide/architecture.md) for system design
 2. Check [PLAN.md](PLAN.md) for current priorities
 3. Write tests for new features
 4. Ensure all tests pass: `cargo test --verbose`

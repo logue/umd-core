@@ -11,6 +11,15 @@ This project is a mono-repo template combining a TypeScript frontend/base infras
 - **Type Generation**: tsify-next (For auto-generating TS types from Rust structs/enums)
 - **Wasm Build Tool**: wasm-pack (Managed via package.json scripts)
 
+### Repository Layout
+
+- `crates/umd-core`: the Rust crate (published to crates.io as `umd`), with its tests and examples.
+- `packages/universal-markdown`: the npm package. Its build compiles the crate to Wasm and bundles the reference CSS.
+- `packages/reference-css`: the reference stylesheet (Sass, private package).
+- `apps/docs`: the documentation site. Edit the sources in `apps/docs/src`.
+- `docs`: generated from `apps/docs` and ignored by Git. Never edit or commit it. GitHub Actions builds and deploys it to GitHub Pages on every push to `master`.
+- The repository root holds only workspace manifests and repository-wide checks. Build configs live in each package.
+
 ---
 
 ## 2. Formatting & Linting Conventions
@@ -103,3 +112,57 @@ Plugin syntax that umd-core cannot resolve at parse time is emitted as a `<templ
 ### Contrast with PukiWiki
 
 PukiWiki plugins generate HTML directly by inserting PHP code into the core. umd-core inverts this: plugins are pushed _outside_ the core, and communication happens through semantically neutral placeholder tags. The host decides how (and whether) to render them.
+
+---
+
+## 5. Commits, Releases and Publishing
+
+### Commit Messages
+
+Follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description`.
+
+- Types: `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`.
+- The scope is optional, e.g. `parser`, `css`, `docs`, `deps`.
+- Mark breaking changes with `!` after the type or scope, or with a `BREAKING CHANGE:` footer.
+
+### Project Documents
+
+- `CHANGELOG.md`: what changed in each version, including release notes and completed work. Do not add separate release note files.
+- `PLAN.md`: unfinished work only. Move completed items to `CHANGELOG.md`.
+- `SECURITY.md`: vulnerability reporting and current security controls.
+- `apps/docs/src/ja`: specifications, architecture and guides.
+- Do not add other Markdown files to the repository root.
+
+### Versioning
+
+The crate and the npm package share one version and follow Semantic Versioning: patch for fixes, minor for backward-compatible features, major for breaking API or behavior changes.
+
+### Release Checklist
+
+1. Update the version in both `crates/umd-core/Cargo.toml` and `packages/universal-markdown/package.json` (the build fails if they differ).
+2. Check the other metadata in `crates/umd-core/Cargo.toml`: `license`, `description`, `repository`, `homepage`, `documentation`, `keywords`, `categories`, `readme`.
+3. Move the `Unreleased` entries in `CHANGELOG.md` to the new version, grouped by Added, Changed, Fixed and Removed.
+4. Validate, and check that only expected files are packaged:
+
+   ```bash
+   cargo build --verbose
+   cargo test --verbose
+   cargo package -p umd --list
+   ```
+
+5. Publish the crate to crates.io (run `cargo login` once if needed). Publishing is irreversible, so agents must not run this without an explicit request.
+
+   ```bash
+   cargo publish -p umd
+   ```
+
+6. Create the Git tag `X.Y.Z` (no `v` prefix) and a GitHub Release with the summary from `CHANGELOG.md`.
+7. Confirm that the crates.io page is updated, docs.rs builds, and the `README.md` examples match the public API.
+
+Publishing the npm package is not covered by this checklist.
+
+### When a Release Goes Wrong
+
+- **Version already exists**: bump the version and retry.
+- **Unexpected packaged files**: adjust `.gitignore` or the file layout and check `cargo package -p umd --list` again.
+- **Incorrect release**: published crates cannot be deleted. Publish a corrected patch version, document the issue in `CHANGELOG.md`, and describe the upgrade path in the GitHub Release.
