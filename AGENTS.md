@@ -81,11 +81,11 @@ umd-core follows a **3-layer deferred rendering** design. The core principle is:
 
 ### Layer Responsibilities
 
-| Layer                             | Owner     | Responsibility                                                                                                                                            |
-| --------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layer                             | Owner     | Responsibility                                                                                                                                                                                                                                |
+| --------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Layer 1: umd-core (Rust/WASM)** | This repo | Parse UMD syntax, where Markdown notation is shorthand for standard plugins. Convert standard plugins to HTML and output other plugins as `<template>`/`<data>` placeholder tags. The core has no knowledge of non-standard plugin semantics. |
-| **Layer 2: Host application**     | Consumer  | Interpret `<template>`/`<data>` placeholders and expand them into actual HTML/content. Implement domain-specific plugins here.                            |
-| **Layer 3: Frontend**             | Consumer  | Apply CSS classes (`umd-*`), handle client-side interaction and rendering.                                                                                |
+| **Layer 2: Host application**     | Consumer  | Interpret `<template>`/`<data>` placeholders and expand them into actual HTML/content. Implement domain-specific plugins here.                                                                                                                |
+| **Layer 3: Frontend**             | Consumer  | Apply CSS classes (`umd-*`), handle client-side interaction and rendering.                                                                                                                                                                    |
 
 ### Decision Criterion: What Belongs in Core
 
