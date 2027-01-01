@@ -1,15 +1,29 @@
 # プラグインシステム
 
-**最終更新**: 2026年7月6日
+**最終更新**: 2027年1月1日
 
 Universal Markdown のプラグイン構文と出力形式です。
+
+UMDの土台はプラグインの呼び出しで、Markdownの記法はその省略形です。次の組は同じ結果になります。
+
+| Markdown記法 | プラグイン |
+| ------------ | ---------- |
+| `**text**` | `&strong(){text};` |
+| `*text*` / `_text_` | `&em(){text};` |
+| `__text__` | `&u(){text};` |
+| `''text''` | `&b(){text};` |
+| `'''text'''` | `&i(){text};` |
+| `~~text~~` | `&del(){text};` |
+| `%%text%%` | `&s(){text};` |
+| `\|\|text\|\|` | `&spoiler(){text};` |
 
 ## 構文
 
 ### インライン型
 
 - `&function(arg1,arg2){content};`
-- `&function(args);`
+- `&function{content};` / `&function(content);`（引数なし。`( )` の中はMarkdownとして解釈しない）
+- `&function(arg1,arg2);`
 - `&function;`
 
 ### ブロック型
@@ -34,16 +48,39 @@ content
 - **開始**: `:::function args` （`function` はプラグイン名、`args` は開始行の
   残り全体を引数文字列として使用。カンマ区切りで複数引数も指定可能）
 - **終了**: `:::` のみからなる行
-- **入れ子**: 非サポート。ブロックは最初に現れる `:::` のみの行で閉じるため、
-  内側に別の `:::` ブロックや `@`/`&` プラグイン構文を書いても、それらは
-  プラグインとして解釈されず、エスケープされた生テキストとして扱われます。
+- プラグイン名は `:::` の直後に書きます。`:::function(args)` の形は使えません。
+- **入れ子**: 非対応。内側の `:::name` は文字として扱い、最初の裸の `:::` で閉じます。標準プラグインの中では
+  `@function(args){{ ... }}` を入れ子にできます。
+
+## 引数
+
+- カンマで区切り、前後の空白は取り除きます。
+- `value`（位置引数）または `key=value` の形で書きます。キーは小文字の英数字をハイフンでつないだものです。
+- カンマや `=`、括弧を含む値は `"..."` で囲みます。中では `\"` と `\\` が使えます。
+- 同じキーは最後の値が有効です。
+- 標準プラグインでは、位置引数は宣言順に名前へ対応します。`&color(red, gray){x};` と
+  `&color(text=red, bg=gray){x};` は同じです。空の引数は省略とみなします（`&color(,gray){x};`）。
+
+## 解釈の規則
+
+| 場合 | 動作 |
+| ---- | ---- |
+| 標準プラグイン | 中身を解釈し、HTMLを直接出力する |
+| 標準プラグインの引数が不正 | 中身だけを解釈して出力する |
+| 標準外プラグイン | 中身を解釈せず、`<template>` に入れてホストに渡す |
+| 閉じていないプラグイン | 開始行だけが文字になり、続きは通常どおり解釈する |
+| 入れ子が上限（既定5）を超えた | 元の記述を `<span class="umd-error-deep-recursive">` に入れる |
+
+`{{ }}` の対応で閉じる位置が決まります。字下げは影響しません。中にあるコードブロックが優先されます。
+閉じ括弧のあとに文字があると、ブロック型のプラグインとして認識しません。
 
 ## 出力形式
 
 プラグインは次の形式で出力されます。
 
-- `<template class="umd-plugin umd-plugin-{name}">...</template>`
-- 引数は `<data value="index">...</data>` で保持
+- インライン: `<template class="umd-plugin umd-plugin-inline umd-plugin-{name}">...</template>`
+- ブロック: `<template class="umd-plugin umd-block-plugin umd-plugin-{name}">...</template>`
+- 引数は `<data value="番号またはキー">...</data>` で保持
 - コンテンツはエスケープ済みテキストとして保持
 
 バックエンド側（Nuxt/Laravel 等）で再パースして最終描画する設計です。
@@ -63,12 +100,12 @@ content
 出力例:
 
 ```html
-<template class="umd-plugin umd-plugin-badge">
+<template class="umd-plugin umd-plugin-inline umd-plugin-badge">
   <data value="0">primary</data>
   New
 </template>
-<template class="umd-plugin umd-plugin-hint">info</template>
-<template class="umd-plugin umd-plugin-clear"></template>
+<template class="umd-plugin umd-plugin-inline umd-plugin-hint">info</template>
+<template class="umd-plugin umd-plugin-inline umd-plugin-clear"></template>
 ```
 
 ### ブロックプラグイン
@@ -86,11 +123,11 @@ content
 出力例:
 
 ```html
-<template class="umd-plugin umd-plugin-card">
+<template class="umd-plugin umd-block-plugin umd-plugin-card">
   <data value="0">info</data>
   **Markdown** content
 </template>
-<template class="umd-plugin umd-plugin-toc">2</template>
+<template class="umd-plugin umd-block-plugin umd-plugin-toc"><data value="0">2</data></template>
 ```
 
 ### 標準プラグイン（直接HTML出力）
@@ -109,7 +146,7 @@ content
 ```html
 <details open>
   <summary>詳細</summary>
-  内容
+  <p>内容</p>
 </details>
 <div class="clearfix"></div>
 ```
@@ -127,7 +164,7 @@ Something went wrong
 出力例:
 
 ```html
-<template class="umd-plugin umd-plugin-alert">
+<template class="umd-plugin umd-block-plugin umd-plugin-alert">
   <data value="0">warning</data>
   Something went wrong
 </template>
@@ -141,7 +178,7 @@ Something went wrong
 ```ts
 type UmdPluginNode = {
   name: string;
-  args: string[];
+  args: Record<string, string>;
   content: string;
   rawClass: string;
 };
@@ -156,19 +193,19 @@ export function parseUmdPlugins(html: string): UmdPluginNode[] {
     const rawClass = tpl.getAttribute("class") ?? "";
     const classes = rawClass.split(/\s+/).filter(Boolean);
     const pluginClass = classes.find(
-      (c) => c.startsWith("umd-plugin-") && c !== "umd-plugin",
+      (c) => c.startsWith("umd-plugin-") && c !== "umd-plugin-inline",
     );
     const name = pluginClass
       ? pluginClass.replace("umd-plugin-", "")
       : "unknown";
 
-    const argNodes = Array.from(tpl.content.querySelectorAll("data[value]"));
-    const args = argNodes
-      .sort(
-        (a, b) =>
-          Number(a.getAttribute("value")) - Number(b.getAttribute("value")),
-      )
-      .map((n) => n.textContent ?? "");
+    // 位置引数のキーは "0"、"1"…、key=value のキーはその名前
+    const args = Object.fromEntries(
+      Array.from(tpl.content.querySelectorAll("data[value]")).map((n) => [
+        n.getAttribute("value") ?? "",
+        n.textContent ?? "",
+      ]),
+    );
 
     const fragment = tpl.content.cloneNode(true) as DocumentFragment;
     fragment.querySelectorAll("data[value]").forEach((n) => n.remove());
@@ -182,7 +219,7 @@ export function parseUmdPlugins(html: string): UmdPluginNode[] {
 補足:
 
 - `content` は UMD 出力時にエスケープされているため、`textContent` 取得で元のテキスト表現を扱えます。
-- 標準プラグイン（`@detail`, `@clear`, `@math`, `@popover`）は `template` を経由しないケースがあるため、別ルートで処理します。
+- 標準プラグインは `template` を使わず、HTMLを直接出力します。
 
 ## PHP でのパース例
 
@@ -208,7 +245,7 @@ function parseUmdPlugins(string $html): array
 
         $name = 'unknown';
         foreach ($classes as $c) {
-            if (str_starts_with($c, 'umd-plugin-') && $c !== 'umd-plugin') {
+            if (str_starts_with($c, 'umd-plugin-') && $c !== 'umd-plugin-inline') {
                 $name = substr($c, strlen('umd-plugin-'));
                 break;
             }
@@ -217,12 +254,10 @@ function parseUmdPlugins(string $html): array
         $args = [];
         foreach ($template->childNodes as $child) {
             if ($child->nodeName === 'data' && $child->attributes?->getNamedItem('value')) {
-                $idx = (int)$child->attributes->getNamedItem('value')->nodeValue;
-                $args[$idx] = $child->textContent ?? '';
+                $key = $child->attributes->getNamedItem('value')->nodeValue;
+                $args[$key] = $child->textContent ?? '';
             }
         }
-        ksort($args);
-        $args = array_values($args);
 
         $contentParts = [];
         foreach ($template->childNodes as $child) {
@@ -248,7 +283,7 @@ function parseUmdPlugins(string $html): array
 
 補足:
 
-- 配列インデックスは `<data value="index">` を優先して復元します。
+- `args` のキーは、位置引数なら番号、`key=value` ならその名前です。
 - 実運用では、`name` ごとにハンドラを分岐し、許可されたプラグインのみ実行してください。
 
 ## 関連ドキュメント
@@ -260,7 +295,7 @@ function parseUmdPlugins(string $html): array
 
 ブロック型:
 
-- `@detail(summary[, open])`
+- `@detail(summary[, open])`（`summary=`、`open=` でも指定可）
   - `<details><summary>...</summary>...</details>`
 - `@clear()`
   - `<div class="clearfix"></div>`
@@ -275,17 +310,12 @@ function parseUmdPlugins(string $html): array
 
 ## 実装の主担当
 
-- `crates/umd-core/src/extensions/plugins/inline.rs`（`&function(...)`の保護・復元、標準
-  インラインプラグインの実HTML化、二次スイープ）
-- `crates/umd-core/src/extensions/plugins/block.rs`（`@function(...)`/`::: 記法`の保護・復元）
-- `crates/umd-core/src/extensions/plugins/mod.rs`（両者共有のヘルパー、`&math`/`@math`の
-  MathML変換、`&popover`/`@popover`のレンダリング）
-- `crates/umd-core/src/extensions/conflict_resolver.rs`（マーカー方式の前処理・後処理フロー
-  への組み込み）
+- `crates/umd-core/src/standard.rs`（標準プラグインの一覧と出力）
+- `crates/umd-core/src/syntax/args.rs`（引数の文法）
+- `crates/umd-core/src/syntax/block.rs`、`crates/umd-core/src/syntax/inline.rs`（呼び出しの解析）
 
 ## 主なテスト
 
-- `crates/umd-core/tests/rendering_integration.rs`
-- `crates/umd-core/tests/conflict_resolution.rs`（`::: 記法` の統合テストを含む）
+- `crates/umd-core/tests/adr.rs`
+- `crates/umd-core/tests/conflict_resolution.rs`
 - `crates/umd-core/examples/test_plugin_extended.rs`
-- `crates/umd-core/src/extensions/plugins/block.rs` の単体テスト（`::: 記法` の字句解析）

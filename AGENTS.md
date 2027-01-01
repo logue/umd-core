@@ -106,7 +106,9 @@ Plugin syntax that umd-core cannot resolve at parse time is emitted as a `<templ
 ```html
 <!-- Input: &myplugin(arg){content} -->
 <!-- umd-core output: -->
-<template data-plugin="myplugin" data-arg="arg">content</template>
+<template class="umd-plugin umd-plugin-inline umd-plugin-myplugin"
+  ><data value="0">arg</data>content</template
+>
 ```
 
 ### Contrast with PukiWiki

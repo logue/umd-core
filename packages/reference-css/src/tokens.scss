@@ -149,6 +149,9 @@
     var(--umd-palette-pewter-600),
     var(--umd-palette-pewter-400)
   );
+  /* Black and white are absolute and ignore the color scheme. */
+  --umd-color-black: var(--umd-palette-black);
+  --umd-color-white: var(--umd-palette-white);
 
   --umd-bg-blue: light-dark(
     var(--umd-palette-blue-100),
@@ -214,4 +217,6 @@
     var(--umd-palette-pewter-100),
     var(--umd-palette-pewter-900)
   );
+  --umd-bg-black: var(--umd-palette-black);
+  --umd-bg-white: var(--umd-palette-white);
 }

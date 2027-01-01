@@ -5,10 +5,10 @@
  * distinguished by whether they get vertical column dividers:
  *
  *   - Standard/GFM tables (`| a | b |` with a `---` separator row), rendered
- *     by comrak and classed in conflict_resolver.rs -> <table class="umd-list-table">
+ *     as <table class="umd-list-table">
  *     Horizontal row dividers only, no vertical lines between columns.
  *   - PukiWiki-style UMD tables (support `|>` colspan / `|^` rowspan),
- *     rendered by crates/umd-core/src/extensions/table/umd/parser.rs -> <table class="umd-table">
+ *     rendered as <table class="umd-table">
  *     Full grid: horizontal AND vertical dividers.
  *
  * Design follows Bootstrap's table conventions (spacing, borders, header
@@ -21,7 +21,7 @@
  * There's no `@table(...)` plugin (removed — table styling variants aren't
  * this library's responsibility once it no longer depends on Bootstrap;
  * `@table`/`:::table` now fall back to the generic
- * `<template class="umd-plugin-table">` like any other unrecognized plugin
+ * `<template class="umd-plugin umd-block-plugin umd-plugin-table">` like any other unrecognized plugin
  * name). A host app that wants sm/responsive-style variants can add its own
  * classes to these two selectors directly.
  */

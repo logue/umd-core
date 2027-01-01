@@ -1,6 +1,6 @@
 # アーキテクチャドキュメント
 
-**最終更新**: 2026年9月9日
+**最終更新**: 2027年1月1日
 
 Universal Markdownの技術アーキテクチャとシステム設計を記載しています。
 
@@ -10,8 +10,6 @@ Universal Markdownの技術アーキテクチャとシステム設計を記載�
 - [3層アーキテクチャ（遅延レンダリングモデル）](#3層アーキテクチャ遅延レンダリングモデル)
 - [処理フロー](#処理フロー)
 - [主要コンポーネント](#主要コンポーネント)
-- [依存クレート](#依存クレート)
-- [ディレクトリ構造](#ディレクトリ構造)
 - [開発者向けガイド](#開発者向けガイド)
 - [構文優先順位ポリシー](#構文優先順位ポリシー)
 - [セキュリティ方針](#セキュリティ方針)
@@ -20,11 +18,14 @@ Universal Markdownの技術アーキテクチャとシステム設計を記載�
 
 ## システム概要
 
-Universal Markdownは、CommonMark準拠のMarkdownパーサーをベースに、UMD（Universal Markdown）独自構文、セマンティックHTML生成を実現するRust製パーサーライブラリです。
+Universal Markdownは、プラグイン構文を土台とするマークアップ言語のRust製パーサーです。
+Markdownの記法は、標準プラグインのショートハンド（糖衣構文）として扱います。
+たとえば `**text**` は `&strong(){text};` の省略形で、両者は同じ処理を通り、同じHTMLになります。
+設計判断の記録は [adr.md](adr.md) にあります。
 
 ### 設計方針
 
-1. **CommonMark準拠**: 75%以上のCommonMark仕様テストをパス
+1. **糖衣構文**: Markdown記法は標準プラグインの省略形とする。CommonMarkとの完全な互換は目標にしない
 2. **セキュリティ優先**: HTML直接入力を禁止、全てのユーザー入力をエスケープ
 3. **拡張性**: プラグインシステムによる機能拡張が可能
 4. **セマンティックHTML**: アクセシビリティとSEOを考慮したHTML出力
@@ -38,12 +39,10 @@ Universal Markdownは、CommonMark準拠のMarkdownパーサーをベースに�
 
 ### 技術スタック
 
-- **言語**: Rust 1.95.0 (Edition 2024)
-- **ベースパーサー**: comrak 0.52.0 (GFM準拠ASTベース)
-- **HTML生成**: maud 0.27.0 (型安全)
-- **HTML安全化**: ammonia 4.1.2
-- **正規表現**: regex 1.12.3
-- **WASM対応**: wasm-bindgen 0.2.120
+- **言語**: Rust (Edition 2024)
+- **パーサー**: 自前実装（外部のMarkdownパーサーや正規表現は使わない）
+- **数式**: math-core（LaTeX → MathML）
+- **WASM対応**: wasm-bindgen
 
 ---
 
@@ -103,7 +102,7 @@ umd-core がパース時に意味を解決できないプラグイン構文は�
 ```html
 <!-- 入力: &myplugin(arg){content} -->
 <!-- umd-core の出力: -->
-<template data-plugin="myplugin" data-arg="arg">content</template>
+<template class="umd-plugin umd-plugin-inline umd-plugin-myplugin"><data value="0">arg</data>content</template>
 ```
 
 これにより：
@@ -128,342 +127,44 @@ PukiWikiはプラグインがHTMLを直接生成する（コア本体にPHPコ�
 ## 処理フロー
 
 ```text
-Input Text
-    ↓
-[Frontmatter Extractor] - YAML/TOMLフロントマター抽出
-    ↓
-[Nested Blocks Preprocess] - リスト内ブロック要素の前処理
-    ↓
-[Tasklist Preprocess] - 不定タスクリスト記法の正規化
-    ↓
-[Underline Preprocess] - Discord風下線（`__text__`）保護
-    ↓
-[Conflict Resolver] - UMD構文をマーカーで保護、ヘッダーID抽出
-    ↓
-[HTML Sanitizer] - HTMLエスケープ、エンティティ保持
-    ↓
-[comrak Parser] - Markdown → AST構築・HTML生成
-    ↓
-[Underline Postprocess] - 下線プレースホルダを`<u>`へ復元
+入力
   ↓
-[Extensions Apply] - UMD拡張適用・ヘッダーID適用・後処理
+フロントマターの分離        frontmatter.rs
   ↓
-[Footnotes Extractor] - 本文HTMLと脚注セクションを分離
-    ↓
-Output HTML + Frontmatter + Footnotes
+禁止文字とコメントの除去    syntax/source.rs
+  ↓
+ブロックの解析              syntax/block.rs, syntax/table.rs
+  ↓
+インラインの解析            syntax/inline.rs
+  ↓
+HTMLの出力                  render.rs
+  ↓
+HTML + フロントマター + 脚注
 ```
 
-### 各ステージの詳細
-
-#### 1. Frontmatter Extractor
-
-- YAML (`---`) またはTOML (`+++`) フロントマターを検出
-- 本文から分離し、メタデータとして保存
-- HTML出力には含めない
-
-#### 2. Nested Blocks Preprocess
-
-- リスト内にあるブロック要素を前処理し、構文衝突を回避
-- Markdownパース前に構造を安定化
-
-#### 3. Tasklist Preprocess
-
-- 不定タスクリスト記法を正規化
-- comrak処理前に互換フォーマットへ変換
-
-#### 4. Underline Preprocess
-
-- Discord風下線（`__text__`）をプレースホルダ化
-- CommonMarkの`<strong>`変換との競合を回避
-
-#### 5. Conflict Resolver (前処理)
-
-- UMD構文を`{{MARKER:...:MARKER}}`形式で一時保護
-- Markdown構文との衝突を回避
-- カスタムヘッダーID `{#id}` を抽出・除去
-
-#### 6. HTML Sanitizer
-
-- 全てのHTMLタグをエスケープ (`<tag>` → `&lt;tag&gt;`)
-- HTMLエンティティ（`&nbsp;`, `&lt;`等）は保持
-- 許可されない不可視文字（`U+200B`, `U+200C`, `U+200D`, `U+FEFF`, `U+3164`）を削除
-- BiDi制御文字（`U+202A`-`U+202E`, `U+2066`-`U+2069`）を削除
-- 許可する空白は半角スペース（`U+0020`）と全角スペース（`U+3000`）のみ
-- XSS攻撃の防止
-
-#### 7. comrak Parser
-
-- CommonMark準拠のMarkdownパース
-- AST（Abstract Syntax Tree）を構築
-- GFM拡張機能（テーブル、打ち消し線等）をサポート
-
-#### 8. Underline Postprocess
-
-- 下線プレースホルダを`<u>`タグへ復元
-- CommonMark処理後の下線表現を保証
-
-#### 9. Extensions Apply
-
-- UMD独自構文（強調、装飾、プラグイン等）をASTに追加
-- セル連結対応テーブルをパース
-- UMD CSSクラスへのマッピング
-- カスタムヘッダーIDを`<h*>`タグへ適用
-
-#### 10. Footnotes Extractor
-
-- comrakが生成した`<section class="footnotes">`を分離
-- 本文HTMLと脚注HTMLを個別に返却
-
----
+- 解析は構文木を作り、HTMLの生成後に文字列を置換する処理はありません。入力の文字は必ず出力時にエスケープされます。
+- 「どこで閉じるか」は、コンテナごとに一度だけ走査して作る対応表（`syntax/scan.rs`、インラインは `Pairs`）で調べます。閉じ忘れが大量にあっても、処理時間は入力の長さにほぼ比例します。
+- コードブロックとインラインコードは、他のどの構文よりも優先されます。
 
 ## 主要コンポーネント
 
-### crates/umd-core/src/lib.rs
+すべて `crates/umd-core/src/` にあります。
 
-- メインエントリポイント
-- `parse()` 関数: テキスト → HTML変換
-- `ParseResult` 構造体: HTML本文、フロントマター、脚注を返す
-
-### crates/umd-core/src/parser.rs
-
-- comrakベースのMarkdownパーサー
-- CommonMark + GFM拡張機能をサポート
-- ASTの構築と基本的な変換処理
-
-### crates/umd-core/src/sanitizer.rs
-
-- HTML安全化モジュール
-- ユーザー入力のHTMLエスケープ
-- エンティティの保持ロジック
-- 不可視文字の除去（システム共通ルール）
-- XSS脆弱性の防止
-
-### crates/umd-core/src/frontmatter.rs
-
-- フロントマター抽出モジュール
-- YAML/TOML形式をサポート
-- メタデータとして本文と分離
-
-### crates/umd-core/src/extensions/
-
-- UMD拡張機能モジュール群。6つの記法スコープ（インライン表記／フェンス表記／
-  テーブル表記／位置揃え表記／インラインプラグイン表記／ブロックプラグイン
-  表記）ごとにディレクトリ／ファイルを分け、`conflict_resolver.rs` はどの
-  スコープにも属さない競合解決処理（ヘッダーID・リンク属性・IDN警告・GFM
-  アラート・タスクリスト・base_url）の統括のみを担当する。パイプラインの
-  呼び出し順序自体は `mod.rs`/`conflict_resolver.rs` に残したまま、各スコープ
-  の実装だけをモジュールへ委譲している（後述「パイプライン処理順序」参照）。
-
-#### crates/umd-core/src/extensions/conflict_resolver.rs
-
-- 構文衝突解決の統括（マーカーベース前処理・後処理、カスタムヘッダーID処理、
-  リンク属性・IDN警告・GFMアラート・base_url解決）
-- 各スコープの protect/restore は `plugins::inline`/`plugins::block`・
-  `block_decoration`・`alignment`・`table::gfm` を呼び出すだけ
-
-#### crates/umd-core/src/extensions/inline/ （インライン表記）
-
-- `emphasis.rs`: UMD強調構文 `''bold''` / `'''italic'''` → `<b>`/`<i>`
-- `notation.rs`: プラグインではない素のインライン記法
-  — `%%text%%` → `<s>`（取り消し線）、`||text||` → `<span class="umd-spoiler">`
-    （Discordスポイラー）、`__text__` → `<u>`（Discord風下線、pre/postprocess）
-
-#### crates/umd-core/src/extensions/fence/ （フェンス表記）
-
-- `code_block.rs`: 言語クラスのパススルー・ファイル名付きコードブロックの
-  メタデータ処理（シンタックスハイライトやMermaid図等のレンダリングはホスト
-  アプリケーションの責務、[docs/code-block-extensions.md](code-block-extensions.md)参照）
-- `normalize.rs`: フェンス情報文字列の正規化（`` ```lang:filename `` 記法）
-- `protect.rs`: コードブロック・インラインコードを他パスの変換から保護し、
-  復元時に `code_block` の処理とインラインコードの色スウォッチ検出を実行
-
-#### crates/umd-core/src/extensions/table/ （テーブル表記）
-
-- テーブル機能統合モジュール
-- `gfm.rs`: GFMテーブルへの既定クラス付与、`table::umd` が抽出したUMD
-  テーブルマーカーの復元
-- `umd/parser.rs`: UMDテーブルパーサー、セル連結検出
-- `umd/cell_spanning.rs`: colspan/rowspan処理（`|>` 横連結、`|^` 縦連結）
-- `umd/decorations.rs`: テーブルセル装飾（色・サイズ、配置は `alignment.rs`
-  の共有プレフィックス表を使用）
-
-#### crates/umd-core/src/extensions/alignment.rs （位置揃え表記）
-
-- 段落の `START`/`CENTER`/`END`/`JUSTIFY`（インライン方向）と
-  `V-START`/`V-CENTER`/`V-END`/`BASELINE`（ブロック方向）のマッピング
-- `apply_block_placement`: テーブル/ブロックプラグイン/メディアのブロック
-  配置ラッパー（`START:` 等が単独行にある場合）
-- `process_table_cell_alignment`: GFMテーブルセルの `V-START:` 等プレフィックス
-- UMDテーブルセル装飾（`table/umd/decorations.rs`）が使う配置プレフィックス
-  表も本モジュールが提供
-
-#### crates/umd-core/src/extensions/block_decoration.rs
-
-- ブロック装飾プレフィックス: `COLOR()`, `SIZE()`, `TRUNCATE:`（位置揃え
-  スコープではないためここに残る。位置揃えプレフィックスの合成は
-  `alignment.rs` に委譲。色・サイズの値テーブルとマッピングは
-  `decoration_values.rs` に委譲）
-
-#### crates/umd-core/src/extensions/decoration_values.rs
-
-- `COLOR()`/`&color()` の色パレット、`SIZE()`/`&size()` のキーワードサイズ
-  （`xs`/`sm`/`lg`/`xl`）を定数テーブルとして一元管理し、両記法（ブロック
-  装飾・インラインプラグイン）から共有される唯一のマッピング実装を提供
-- 段落装飾（`block_decoration.rs`）とインラインプラグイン（`plugins/inline.rs`）
-  それぞれが独自に色/サイズ一覧を複製していたのを統合したもの
-
-#### crates/umd-core/src/extensions/plugins/ （インライン/ブロックプラグイン表記）
-
-- `mod.rs`: 両スコープ共有ヘルパー（HTML/引数エスケープ、`&math`/`&popover`
-  のレンダリング、`scan_balanced`/`scan_balanced_double` — 後述の保護処理が
-  使うバランス括弧スキャナ）
-- `inline.rs`: `&function(args){content};` の保護（`protect_inline_plugins`）・
-  復元（`restore_markers`）、および二次スイープ（`prepare`/`expand` —
-  標準プラグイン呼び出しが別の標準プラグインの内容にネストした場合に、
-  一次パスで取りこぼした呼び出しを再展開する）。ネスト深度制限は `prepare`
-  が担当し、上限を超えたブロックは `<span class="umd-error-deep-recursive">`
-  でラップ（`&`・`{`・`}` はHTMLエスケープ済み）
-- `block.rs`: `@function(args){{content}}` / `::: 記法` の保護・復元
-
-`protect_inline_plugins`/`protect_block_plugins` は2026年9月時点で、
-`parse_inline_plugin_at`/`parse_block_plugin_at` による左から右への単一
-スキャン実装です（以前は複数の正規表現を文字列全体に順次適用する方式で、
-`{...}`のネストを1段までしか許容できず、引数に`)`（Markdownリンク等）が
-含まれると全くマッチしなくなる欠陥がありました）。`(...)`/`{...}`の
-深さ追跡には`mod.rs`の`scan_balanced`を、ブロックの`{{...}}`には
-`scan_balanced_double`を使用し、任意の深さのネストと括弧を含む引数を
-正しく処理します。このスキャンが担うのは「マーカーへの保護」までで、
-`content`/`args`自体を再度Markdown解析にかける設計変更ではありません
-（既知の問題は[docs/known-issues.md](known-issues.md)参照）。
-
-#### crates/umd-core/src/extensions/media.rs
-
-- 6スコープに属さない画像/動画/音声の自動判別・変換
-
----
-
-## 依存クレート
-
-### プロダクション依存
-
-```toml
-[dependencies]
-wasm-bindgen = "0.2.120" # WASM bindings
-comrak = "0.52.0" # Markdown parser (GFM)
-ammonia = "4.1.2" # HTML sanitization
-maud = "0.27.0" # Type-safe HTML generation
-regex = "1.12.3" # Pattern matching
-once_cell = "1.21.4" # Lazy static initialization
-unicode-segmentation = "1.13.2" # Grapheme cluster handling
-html-escape = "0.2.13" # HTML escaping
-base64 = "0.22.1" # Base64 encoding for marker-safe payload
-serde_json = "1.0.149" # JSON serialization
-serde = { version = "1.0.228", features = ["derive"] } # Serialization
-uuid = { version = "1.23.1", features = ["v4", "js"] } # ID generation
-math-core = "0.6.0" # LaTeX to MathML conversion
-
-```
-
-> シンタックスハイライト（syntect）とMermaid SSR（mermaid-rs-renderer）は
-> native限定の依存としてかつて存在しましたが、ホストアプリケーション責務へ
-> 移行したため umd-core からは削除されています。
-
-### 開発依存
-
-```toml
-[dev-dependencies]
-insta = "1.47.2" # Snapshot testing
-criterion = "0.8.2" # Benchmarking
-wasm-bindgen-test = "0.3.70" # WASM testing
-```
-
-### 各クレートの役割
-
-- **comrak**: CommonMark + GFM準拠のMarkdownパーサー、AST生成
-- **ammonia**: HTML安全化、ホワイトリストベースのサニタイゼーション
-- **maud**: 型安全なHTML生成、コンパイル時検証
-- **regex**: 正規表現マッチング、UMD構文検出
-- **once_cell**: 遅延初期化、正規表現パターンのキャッシュ
-- **base64**: 競合解決段階でのコンテンツ保護（マーカー化）
-- **wasm-bindgen**: WebAssembly対応、ブラウザでの実行
-
----
-
-## ディレクトリ構造
-
-```text
-umd-core/
-├── Cargo.toml              # Cargoワークスペース・リリースプロファイル
-├── package.json            # モノレポ共通スクリプト
-├── pnpm-workspace.yaml     # pnpmワークスペース
-├── rstack.config.ts        # リポジトリ共通のlint・整形設定
-├── README.md               # プロジェクト概要
-├── PLAN.md                 # 実装計画（未実装機能）
-├── AGENTS.md               # 開発規約・リリース手順
-├── CHANGELOG.md            # 変更履歴
-├── apps/
-│   └── docs/               # ドキュメントサイト（Rspress）
-├── packages/
-│   ├── reference-css/      # 参照CSS（Sass、非公開パッケージ）
-│   └── universal-markdown/ # npmパッケージ（WASM・TypeScript型定義・参照CSS）
-├── crates/
-│   └── umd-core/           # Rustクレート `umd`
-│       ├── Cargo.toml
-│       ├── src/                    # ソースコード
-│       │   ├── lib.rs              # メインエントリポイント
-│       │   ├── parser.rs           # Markdownパーサー
-│       │   ├── sanitizer.rs        # HTML安全化
-│       │   ├── frontmatter.rs      # フロントマター処理
-│       │   └── extensions/         # UMD拡張機能（6スコープ + 統括）
-│       │       ├── mod.rs
-│       │       ├── conflict_resolver.rs   # 競合解決の統括（スコープ外）
-│       │       ├── preprocessor.rs        # 汎用前処理（スコープ外）
-│       │       ├── nested_blocks.rs       # リスト内ブロック前処理（スコープ外）
-│       │       ├── media.rs               # メディア自動検出（スコープ外）
-│       │       ├── block_decoration.rs    # COLOR/SIZE/TRUNCATE（スコープ外）
-│       │       ├── decoration_values.rs   # 色/サイズ値テーブル（スコープ外、共有）
-│       │       ├── inline/                # インライン表記
-│       │       │   ├── mod.rs
-│       │       │   ├── emphasis.rs
-│       │       │   └── notation.rs
-│       │       ├── fence/                 # フェンス表記
-│       │       │   ├── mod.rs
-│       │       │   ├── code_block.rs
-│       │       │   ├── normalize.rs
-│       │       │   └── protect.rs
-│       │       ├── alignment.rs           # 位置揃え表記
-│       │       ├── plugins/               # インライン/ブロックプラグイン表記
-│       │       │   ├── mod.rs
-│       │       │   ├── inline.rs
-│       │       │   └── block.rs
-│       │       └── table/                 # テーブル表記
-│       │           ├── mod.rs
-│       │           ├── gfm.rs
-│       │           └── umd/
-│       │               ├── mod.rs
-│       │               ├── parser.rs
-│       │               ├── cell_spanning.rs
-│       │               └── decorations.rs
-│       ├── tests/                  # 統合テスト
-│       │   ├── commonmark.rs       # CommonMark準拠テスト
-│       │   ├── rendering_integration.rs  # CSS クラス・HTML 出力統合テスト（旧 bootstrap_integration.rs）
-│       │   ├── conflict_resolution.rs    # 構文衝突テスト
-│       │   └── test_semantic_integration.rs  # セマンティックHTML
-│       └── examples/               # サンプル・デモ
-│           ├── test_output.rs
-│           ├── test_reference_css.rs
-│           ├── test_frontmatter.rs
-│           ├── test_footnotes.rs
-│           ├── test_header_id.rs
-│           ├── test_plugin_extended.rs
-│           ├── test_simple_umd.rs
-│           ├── test_umd_header.rs
-│           ├── test_table_colspan.rs
-│           └── ... (その他のデモ)
-└── target/                 # ビルド成果物
-```
-
----
+| ファイル | 役割 |
+| -------- | ---- |
+| `lib.rs` | 公開API（`parse`、`parse_with_frontmatter`、WASMの `parse`） |
+| `parser.rs` | `ParserOptions`、`Icons`、`parse_to_html` |
+| `standard.rs` | 標準プラグインの一覧とHTMLへの変換、糖衣構文の対応表（`shorthand`） |
+| `decoration.rs` | 色・サイズ・配置の語彙。プラグイン、行頭の装飾、表のセルで共有する |
+| `syntax/args.rs` | プラグインの引数の文法 |
+| `syntax/scan.rs` | コードブロックと `{{ }}`、`:::` の対応表 |
+| `syntax/block.rs` | ブロックの解析。リンク参照・脚注の定義もここで集める |
+| `syntax/table.rs` | GFM表とUMD表 |
+| `syntax/inline.rs` | インラインの解析 |
+| `syntax/source.rs` | 禁止文字とコメントの除去 |
+| `render.rs` | HTMLの出力、見出しIDと脚注の採番 |
+| `code.rs` / `media.rs` | コードブロックとメディアの出力 |
+| `url.rs` / `sanitizer.rs` / `html.rs` | リンク先の解決、スキームと文字の検査、エスケープ |
 
 ## 構文優先順位ポリシー
 
@@ -471,22 +172,16 @@ umd-core/
 
 複数の構文が競合する場合、以下の優先順位で解決します。
 
-#### 1. ブロック引用
+#### 1. コード
 
-- **UMD形式優先**: `> ... <` （閉じタグ検出時）
-- **Markdown形式**: 閉じタグなし → `>` 行頭プレフィックス
+コードブロックとインラインコードが最優先で、中身は変換しません。
 
 #### 2. 強調表現
 
-- **両スタイルサポート（共存）**:
-  - Markdown: `*em*`, `**strong**` → セマンティックタグ (`<em>`, `<strong>`)
-  - UMD: `'''italic'''`, `''bold''` → 視覚的タグ (`<i>`, `<b>`)
-- **違い**: アクセシビリティやSEOへの影響が異なる
-- **`__text__` は例外的に意味を上書き**: 標準CommonMarkでは `__text__` も
-  `**text**` と同じ `<strong>` になるが、UMDでは「表記の一意性」方針に基づき
-  `__text__` をDiscord風の下線 (`<u>`) 専用構文として再定義する。強調を
-  二重に表現できてしまう仕様上の重複を避けるための意図的な差異であり、
-  矛盾ではなく仕様として確定している（[仕様確定事項](https://github.com/logue/umd-core/blob/main/PLAN.md#仕様確定事項)参照）。
+`*em*` と `**strong**` は意味を持つタグ（`<em>`、`<strong>`）、`'''italic'''` と `''bold''` は
+見た目のタグ（`<i>`、`<b>`）になります。`__text__` は `<strong>` ではなく下線（`<u>`）です。
+
+強調の区切りは、プラグインやリンクの境界をまたいで組になりません。
 
 #### 3. 取り消し線
 
@@ -497,28 +192,20 @@ umd-core/
 
 #### 4. リストマーカー
 
-- **両スタイルサポート**:
-  - `-`, `*` → 順序なしリスト
-  - `+`, `1.` → 順序付きリスト
+`-` `*` `+` は順序なしリスト、`1.` `1)` は順序付きリストです。
 
 #### 5. 水平線
 
-- `----` (4+文字) 優先
-- `***`, `___` も対応
-- **CommonMark準拠**
+`---`、`***`、`___`（3文字以上）。段落の直後の `---` は見出しの下線です。
 
 #### 6. テーブル
 
-- **UMD形式とMarkdown形式を構文で判別**:
-  - UMD: `|>`または`|^`を含む（セル連結対応）
-  - Markdown: 区切り行 `|---|` を含む（ソート可能）
-- **構文が明確に異なるため矛盾なし**
+2行目が区切り行で、UMD固有の記法（`|>`、`|^`、セルの装飾）がなければGFM表、それ以外はUMD表です。
+行頭の `||text||` は表ではなくスポイラーです。
 
 #### 7. プラグイン構文と@mention
 
-- **プラグイン**: `@function()` - 括弧必須
-- **@mention**: `@username` - 括弧なし
-- **括弧の有無で明確に区別可能**
+`@function()` は括弧が必須です。`@username` は文字として扱います。
 
 ### Markdown仕様との矛盾箇所まとめ
 
@@ -526,17 +213,9 @@ umd-core/
 | ------------- | ------------------- | ------ | ------------------------ |
 | `'''text'''`  | `***text***`        | 中     | 3連続クォートを優先検出  |
 | `__text__`    | `__text__` (強調)   | 低     | `<u>`に意味を固定        |
-| `+ item`      | `+ item` (一部方言) | 低     | 順序付きリストとして統一 |
 | `COLOR(...):` | `: definition`      | 低     | 大文字キーワードで判別   |
-| `> ... <`     | `> quote`           | 低     | 閉じタグで判別           |
 | `%%text%%`    | `~~text~~`          | 低     | 異なる構文で明確に区別   |
 | `@function()` | `@mention`          | 低     | 括弧の有無で区別         |
-
-**対策**:
-
-- パーサーの優先順位で明示的に処理
-- conflict_resolverで包括的にテスト
-- 曖昧な入力に対する警告メッセージ（将来実装予定）
 
 ---
 
@@ -561,82 +240,23 @@ umd-core/
 
 ### 何をどこで変更するか
 
-#### 構文競合やUMD仕様の修正
+| 変更内容 | ファイル |
+| -------- | -------- |
+| 標準プラグイン・糖衣構文の追加 | `standard.rs`（糖衣は `shorthand` に1行足し、区切り文字を `inline.rs` に足す） |
+| 色・サイズ・配置 | `decoration.rs`、既定値は `parser.rs` |
+| ブロック構文 | `syntax/block.rs`、出力は `render.rs` |
+| 表 | `syntax/table.rs` |
+| メディア | `media.rs` |
 
-ファイル: `crates/umd-core/src/extensions/conflict_resolver.rs` + `crates/umd-core/tests/conflict_resolution.rs`
-
-- 機能: UMD構文とMarkdown構文の衝突解決
-- マーカー方式での前処理・後処理
-- カスタムヘッダーID処理（`{#id}`）
-
-#### インライン表記・位置揃え表記
-
-- **インライン**: `crates/umd-core/src/extensions/inline/`
-  - `emphasis.rs`: `''bold''`/`'''italic'''`
-  - `notation.rs`: `%%text%%`（取り消し線）、`||text||`（スポイラー）、
-    `__text__`（下線、pre/postprocess）
-- **インラインプラグイン**: `crates/umd-core/src/extensions/plugins/inline.rs`
-  - `&color()`, `&size()`, `&ruby()` などのセマンティック関数
-  - ネスト深度制限: `max_inline_nesting`（デフォルト5）を超えたブロックは `<span class="umd-error-deep-recursive">` でラップ（プラグイン名はカウント対象外）
-- **ブロック装飾**: `crates/umd-core/src/extensions/block_decoration.rs`
-  - `COLOR(...)`, `SIZE(...)`, `TRUNCATE:` などのプレフィックス装飾
-- **位置揃え**: `crates/umd-core/src/extensions/alignment.rs`
-  - `START`/`CENTER`/`END`/`JUSTIFY`・`V-START`/`V-CENTER`/`V-END`/`BASELINE`
-  - 段落・テーブル/プラグインのブロック配置・GFM/UMDテーブルセルで共通利用
-
-#### プラグインシステム
-
-- **実装**: `crates/umd-core/src/extensions/plugins/`（`mod.rs` に共有ヘルパー、
-  `inline.rs`/`block.rs` にそれぞれの保護・復元ロジック）
-- **構文**: `&fn(args){...};` (インライン), `@fn(args){{ ... }}` / `::: 記法` (ブロック)
-- **出力形式**: `<template class="umd-plugin umd-plugin-*"><data value="i"></data>...</template>`
-- **実行**: 外部（Nuxt/Laravel等のバックエンド）で処理
-
-#### フェンス表記（コードブロック機能）
-
-ファイル: `crates/umd-core/src/extensions/fence/`
-
-- `code_block.rs`: `language-*` クラスのパススルーとファイル名メタデータの
-  処理のみ。シンタックスハイライトやMermaid/GeoJSON等のレンダリングは行わず、
-  ホストアプリケーション（Layer 2/3）が`language-*`クラスを検出して行う
-  （[docs/code-block-extensions.md](code-block-extensions.md)参照）。
-  言語指定の有無・ファイル名の有無に関わらず、常に`<figure class="umd-code-block">`でラップされる
-  （`alignment::apply_pending_code_block_placement`経由でSTART:/CENTER:/END:/JUSTIFY:装飾子に対応）
-- `normalize.rs`: フェンス情報文字列の正規化（`` ```lang:filename ``）
-- `protect.rs`: コード区間の保護・復元（インラインコードの色スウォッチ検出を含む）
-- 仕様: `pre`タグには`lang`属性を付与しない（言語情報は`code.language-*`へ統一）
-
-#### テーブル拡張
-
-ファイル: `crates/umd-core/src/extensions/table/`
-
-- `gfm.rs`: GFMテーブルへの既定クラス付与、UMDテーブルマーカー復元
-- `umd/*`: `|>` (セル横連結), `|^` (セル縦連結)、セル装飾（色・サイズ、
-  配置は `alignment.rs` の共有プレフィックス表を使用）
-- ComraKのテーブルASTをUMD仕様で拡張
-
-#### メディア自動検出
-
-ファイル: `crates/umd-core/src/extensions/media.rs`
-
-- 画像構文から動画・音声・ダウンロードリンク自動判別
-- `![alt](video.mp4)` → `<video>`
-- `![alt](audio.mp3)` → `<audio>`
-- `![alt](image.png)` → `<picture>` (応答性対応)
-- ブロック vs インライン自動判別
+仕様のテストは `crates/umd-core/tests/adr.rs` にあり、ADRのケース番号（T01など）と対応しています。
+`language-*` クラスを使ったハイライトや図の描画は、ホストの責務です（[code-block-extensions.md](code-block-extensions.md)）。
 
 ### プロジェクト固有の規約
 
-#### パイプラインの安定性
+#### 解析の原則
 
-- **ルール**: パイプラインの優先順位を維持する（ローカル「整理」より重視）
-- **理由**: 複数の機能が前処理・後処理ステージに依存している
-- **チェック方法**: `crates/umd-core/src/lib.rs:parse_with_frontmatter_opts()` の処理順序表を参照
-
-#### コード保護パターン
-
-- **コード区間の保護**: 正規表現変換前に `protect_code_sections` で保護
-- **新規regex**: 既存の保護パターンを回避しない設計
+- HTMLを生成したあとに、文字列の検索や置換で直さない。構文木で扱う。
+- 閉じ位置を行や文字ごとに先読みしない。対応表を使い、処理時間を線形に保つ（`adr.rs` の T29 が検出する）。
 
 #### CSS カラー変数の記述規約
 
@@ -644,13 +264,6 @@ umd-core/
 - **推奨**: 用途に依存しないパレット系トークン（`--umd-color-blue`, `--umd-color-cyan` など）を使用する
 - **理由**: 同じ色でも「意味（semantic）」と「色相（palette）」を分離し、設計意図の衝突を避ける
 - **例外**: 意味づけ自体が仕様である場合（例: `> ![NOTE]` 系、`COLOR(primary):`、バッジ用途）はこの限りではない
-
-#### UMM固有構文
-
-- **ブロック引用**: `> ... <` → `<blockquote class="umd-blockquote">`（Plain Markdownと異なる）
-- **下線**: `__text__` → `<u>` （Discord風、CommonMark strong emphasisではない）
-- **プラグイン出力**: メタデータ優先HTML（`<template>`タグ）、実行はバックエンド
-- **Base URIリライト**: `ParserOptions.base_url` での opt-in（`crates/umd-core/tests/base_url.rs`に仕様あり）
 
 ### ビルド・テスト・デバッグワークフロー
 
@@ -666,11 +279,11 @@ cargo build --verbose && cargo test --verbose
 
 ```bash
 # 特定テストファイルのみ実行
-cargo test --test conflict_resolution
+cargo test --test adr
 cargo test --test rendering_integration
 
 # 特定モジュールのテストを実行
-cargo test transform_images_to_media -- --nocapture
+cargo test syntax::table
 ```
 
 #### WASMビルド
@@ -691,54 +304,22 @@ cargo run --example test_table_colspan
 
 `crates/umd-core/examples/` フォルダのサンプルで機能を素早く検証。
 
-### パイプライン処理順序（重要）
-
-`crates/umd-core/src/lib.rs:parse_with_frontmatter_opts()` の実行順序は厳密であり、多くの機能がこの順番に依存しています。
-
-1. **フロントマター抽出** - メタデータを先に取得
-2. **前処理器** - ネストブロック、タスクリスト、下線などの一次処理
-3. **競合保護** - UMD構文をマーカーでラップ → Markdown競合を回避
-4. **サニタイズ** - HTML直接入力をエスケープ
-5. **comrakパース** - Markdown → AST生成
-6. **拡張機能** - インライン/ブロック装飾、プラグイン、メディア処理
-7. **フットノート抽出** - 本文HTMLから`<section class="footnotes">`を分離
-8. **後処理** - マーカーの復元、最終HTML出力
-
-**順序の変更は避けてください。テストで順序依存がないことが確認される場合にのみ、慎重に変更してください。**
-
-### 依存クレートの役割（実装時の参考）
-
-- **comrak**: CommonMark + GFM パーサー、AST生成で一度だけ使用
-- **regex**: UMD構文検出・変換、複数ステージで使用
-- **ammonia**: ホワイトリストベースのHTML安全化
-- **maud**: 型安全HTML生成（コンパイル時検証）
-- **once_cell**: 正規表現パターンのキャッシュ（性能最適化）
-
 ## セキュリティ方針
 
 ### HTML入力制限
 
 **原則**: 直接HTML入力は**完全禁止**
 
-#### 実装
+HTMLタグに対応する構文はなく、`<` は常に文字として出力されます。HTMLの文字参照（`&nbsp;` など）は解釈します。
 
-1. 入力時に全てのHTMLタグをエスケープ
-2. HTMLエンティティ（`&nbsp;`, `&lt;`等）のみ保持
-3. パーサー生成HTMLのみ出力に使用
-4. XSS攻撃ベクトルの完全遮断
-
-#### 例外
-
-プラグイン出力のHTMLは許可:
-
-- プラグインが生成するHTMLは信頼されたコードとして扱う
-- プラグイン側でサニタイズ責任を負う
-- ユーザー入力をプラグインに渡す場合は、プラグイン内でエスケープ必須
+標準外プラグインの中身はエスケープした文字として `<template>` に入ります。ホストがそこからHTMLを作る場合、
+その安全性はホストの責任です。
 
 ### 入力全体に対する不可視文字・制御文字除去
 
-コードブロック（fenced code）以外では、制御文字・BiDi制御文字を含む疑わしい不可視文字を
-セキュリティ上の理由で除去する。
+疑わしい不可視文字と制御文字を、コードブロックの中も含めて除去する。
+`ParserOptions.allow_bidi_in_code_blocks` を有効にすると、コードブロックの中のBiDi制御文字とASCII制御文字は残る
+（その場合の安全性はホストの責任）。
 
 対象文字:
 
@@ -747,6 +328,8 @@ cargo run --example test_table_colspan
 - `U+200D` (Zero Width Joiner)
 - `U+FEFF` (Zero Width No-Break Space / BOM)
 - `U+3164` (Hangul Filler)
+- `U+0000`-`U+001F`（タブと改行を除く）、`U+007F`
+- `U+061C`、`U+200E`、`U+200F` (ALM, LRM, RLM)
 - `U+202A`-`U+202E` (LRE, RLE, PDF, LRO, RLO)
 - `U+2066`-`U+2069` (LRI, RLI, FSI, PDI)
 
@@ -757,66 +340,26 @@ UMD記法の `&bdi(ltr){content};`（必要に応じて `ltr` / `rtl`）を使�
 
 ### URL Sanitization
 
-#### 入力正規化
-
-URLスキーム判定を行う前に、正規化済み入力へスキーム検証を適用する。
-
-#### 禁止するスキーム（ブラックリスト方式）
-
-XSS対策のため、以下のスキームをブロック:
-
-- `javascript:` - JavaScript実行による直接的なXSS攻撃
-- `data:` - Base64エンコードされたスクリプト埋め込み
-  - 例: `data:text/html,<script>alert('XSS')</script>`
-- `vbscript:` - VBScript実行（IEレガシー対策）
-- `file:` - ローカルファイルシステムアクセス（情報漏洩リスク）
-
-#### 許可するスキーム
-
-上記以外の全てのスキーム:
-
-- HTTP/HTTPS: `http:`, `https:`
-- メール/通信: `mailto:`, `tel:`, `sms:`
-- FTP: `ftp:`, `ftps:`
-- カスタムアプリスキーム: `spotify:`, `steam:`, `discord:`, `slack:`, `zoom:`, `vscode:` 等
-- その他: 相対パス、ルート相対パス、アンカー（`#`）
+- スキームは小文字にそろえてから判定する。
+- `javascript:` と `vbscript:` は常に拒否する。
+- `data:`、`blob:`、`file:` は既定で拒否し、`ParserOptions.allowed_schemes` で許可できる。
+- それ以外のスキームと相対パスは許可する。
+- 拒否したリンクはリンクとして認識せず、元の記述を文字として出力する。
 
 #### ホモグラフ（IDN）警告
 
-外部リンク（`http/https`）で、host に非ASCII文字または punycode ラベル（`xn--`）を含む場合、
-リンクに以下の警告マーカーを付与:
-
-- `class="umd-idn-warning-link"`
-- `data-idn-warning="true"`
-- リンク末尾に警告アイコン要素（`<span class="umd-idn-warning-icon" ...>`）
-
-この対策は視覚警告であり、リンク自体はブロックしない。
-
-#### 検出方法
-
-入力を`trim()` + 小文字化したうえで、`javascript:`, `data:`, `vbscript:`, `file:`の
-プレフィックス一致で検出（大文字小文字区別なし）。
-
-#### 処理
-
-禁止スキームが検出された場合、URLを空文字列または安全なプレースホルダー（`#blocked-url`）に置換
+`http` / `https` のリンクのホストが、非ASCII文字または `xn--` を含む場合、`class="umd-idn-warning-link"` を付ける。
+リンクは無効にしない。表示はCSSで決める（リファレンスCSSは警告記号を付ける）。
 
 ---
 
 ## パフォーマンス考慮事項
 
-### 最適化戦略
+### 実測
 
-1. **遅延初期化**: 正規表現パターンを`once_cell`でキャッシュ
-2. **AST再利用**: comrakのASTを効率的に変換
-3. **メモリ効率**: 不要なクローンを最小化
-4. **並列処理**: 将来的にRayonによる並列化を検討
-
-### ベンチマーク目標
-
-- **小規模文書** (1KB): < 1ms
-- **中規模文書** (10KB): < 10ms
-- **大規模文書** (100KB): < 100ms
+リリースビルド（`opt-level = "z"`）のネイティブ実行で、見出し・表・プラグインを含む合成文書の処理時間は
+5.3MBで約0.4秒でした（Apple Silicon、2027年1月）。時間は入力の長さに比例します。
+入力サイズの上限はコアにはなく、必要ならホストが設けます。
 
 ---
 
@@ -828,14 +371,9 @@ XSS対策のため、以下のスキームをブロック:
 
 1. **Unit Tests**: 各モジュールの個別機能テスト
 2. **Integration Tests**: CSS クラス統合・構文競合・セマンティックHTML検証
-3. **CommonMark Compliance Tests**: CommonMark/GFM準拠テスト
-4. **Doctests**: ドキュメント内サンプルコードの整合チェック
-
-### テストツール
-
-- **insta**: スナップショットテスト
-- **criterion**: パフォーマンスベンチマーク
-- **wasm-bindgen-test**: WASMテスト
+3. **ADR Tests**: 設計判断の記録にあるケース（`tests/adr.rs`）
+4. **CommonMark Tests**: CommonMark/GFM準拠テスト
+5. **Doctests**: ドキュメント内サンプルコードの整合チェック
 
 ---
 

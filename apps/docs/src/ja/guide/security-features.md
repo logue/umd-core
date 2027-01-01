@@ -1,39 +1,37 @@
 # セキュリティ仕様
 
-**最終更新**: 2026年5月18日
+**最終更新**: 2027年1月1日
 
 Universal Markdown の入力保護と出力安全化に関する実装仕様です。
 
 ## HTML入力制限
 
-- 直接 HTML 入力はエスケープ
-- パーサー生成 HTML のみを出力に利用
-- `unsafe` レンダリングは無効
+- HTMLタグに対応する構文はなく、`<` は常に文字として出力
+- 標準プラグインの引数は、決められた語彙か、エスケープした属性値としてだけ出力
 
-## ASCII制御文字除去
+## 制御文字・不可視文字の除去
 
-競合解決後、非表示制御文字を除去します。
+解析の前に除去します。文字参照で書いた場合も同じです。
 
-- 対象: `U+0000`-`U+001F`（TAB/LF/CR 除く）、`U+007F`
-- フェンスコードブロックは保護
+- ASCII制御文字: `U+0000`-`U+001F`（TAB/LF/CR 除く）、`U+007F`
+- BiDi制御文字: `U+061C`、`U+200E`、`U+200F`、`U+202A`-`U+202E`、`U+2066`-`U+2069`
+- 幅のない文字など: `U+200B`-`U+200D`、`U+FEFF`、`U+3164`
+
+既定ではコードブロックの中も対象です。`allow_bidi_in_code_blocks` を有効にすると、コードブロックの中の
+ASCII制御文字とBiDi制御文字は残ります。その場合の安全性はホストの責任です。
 
 ## URL Sanitization
 
-危険スキームをブロック:
+- `javascript:` と `vbscript:`: 常に拒否
+- `data:`、`blob:`、`file:`: 既定で拒否。`allowed_schemes` で許可できる
 
-- `javascript:`
-- `data:`
-- `vbscript:`
-- `file:`（既定でブロック）
-
-検査前に不可視文字を除去し、スキーム偽装を防止します。
+拒否したリンクとメディアは、元の記述を文字として出力します。
+大文字と小文字は区別しません。
 
 ## IDN警告マーカー
 
-外部リンクのホストが IDN / punycode の場合、警告クラスと属性を付与します。
-
-- `umd-idn-warning-link`
-- `data-idn-warning="true"`
+外部リンクのホストが IDN / punycode の場合、`umd-idn-warning-link` クラスを付けます。
+表示はCSSで決めます。
 
 ## プラグインコンテンツの責任分界
 
@@ -42,10 +40,10 @@ Universal Markdown の入力保護と出力安全化に関する実装仕様で�
 ## 実装の主担当
 
 - `crates/umd-core/src/sanitizer.rs`
-- `crates/umd-core/src/extensions/conflict_resolver.rs`
-- `crates/umd-core/src/lib.rs`
+- `crates/umd-core/src/url.rs`
+- `crates/umd-core/src/html.rs`
 
 ## 主なテスト
 
 - `crates/umd-core/src/sanitizer.rs` 内テスト
-- `crates/umd-core/tests/conflict_resolution.rs`
+- `crates/umd-core/tests/adr.rs`

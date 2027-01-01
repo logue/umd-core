@@ -6,10 +6,10 @@
 
 ## 概要
 
-- 実装: `crates/umd-core/src/extensions/media.rs`
+- 実装: `crates/umd-core/src/media.rs`
 - 適用フェーズ: 拡張処理（HTML 後処理）
 - 主な入力: `<img src="..." alt="..." title="..." />`
-- 主なテスト: `crates/umd-core/src/extensions/media.rs` 内テスト、`crates/umd-core/tests/rendering_integration.rs`
+- 主なテスト: `crates/umd-core/src/media.rs` 内テスト、`crates/umd-core/tests/rendering_integration.rs`
 
 ## 変換先
 

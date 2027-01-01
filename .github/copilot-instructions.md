@@ -1,6 +1,6 @@
 # Copilot Instructions for umd-core
 
-**最終更新**: 2026年3月3日
+**最終更新**: 2027年1月1日
 
 AI駆動開発のためのクイックリファレンス。詳細は [apps/docs/src/ja/guide/architecture.md](../apps/docs/src/ja/guide/architecture.md) を参照してください。
 
@@ -9,33 +9,32 @@ AI駆動開発のためのクイックリファレンス。詳細は [apps/docs/
 **パイプライン**（crates/umd-core/src/lib.rs:parse_with_frontmatter_opts）:
 
 ```
-frontmatter抽出 → 前処理 → 競合保護 → サニタイズ → comrakパース
-→ 拡張機能 → フットノート抽出 → 後処理 → HTML出力
+frontmatter抽出 → 禁止文字・コメント除去 → ブロック解析 → インライン解析 → HTML出力
 ```
 
-**重要**: パイプラインの処理順序は変更するべからず。詳細は `apps/docs/src/ja/guide/architecture.md` の「パイプライン処理順序」セクション参照。
+Markdown記法は標準プラグインの糖衣構文です（`**x**` = `&strong(){x};`）。仕様の根拠は `apps/docs/src/ja/guide/adr.md` を参照。
 
 ## 何をどこで変更するか（クイックリファレンス）
 
-| 対象機能                                         | ファイル                                              | テスト                                           |
-| ------------------------------------------------ | ----------------------------------------------------- | ------------------------------------------------ |
-| 構文競合、UMD仕様                                | `crates/umd-core/src/extensions/conflict_resolver.rs` | `crates/umd-core/tests/conflict_resolution.rs`   |
-| インライン表記 (`''bold''`, `%%`, `\|\|` 等)     | `crates/umd-core/src/extensions/inline/*`             | `crates/umd-core/tests/rendering_integration.rs` |
-| フェンス表記 (コードブロック)                    | `crates/umd-core/src/extensions/fence/*`              | `crates/umd-core/tests/rendering_integration.rs` |
-| 位置揃え表記 (`CENTER:`, `V-START:` 等)          | `crates/umd-core/src/extensions/alignment.rs`         | `crates/umd-core/tests/rendering_integration.rs` |
-| ブロック装飾 (`COLOR()`, `SIZE()` 等)            | `crates/umd-core/src/extensions/block_decoration.rs`  | `crates/umd-core/tests/rendering_integration.rs` |
-| インライン/ブロックプラグイン (`&fn()`, `@fn()`) | `crates/umd-core/src/extensions/plugins/*`            | `crates/umd-core/tests/ *`                       |
-| テーブル拡張                                     | `crates/umd-core/src/extensions/table/*`              | `crates/umd-core/examples/test_table_*.rs`       |
-| メディア自動検出                                 | `crates/umd-core/src/extensions/media.rs`             | `crates/umd-core/tests/rendering_integration.rs` |
+| 対象機能                 | ファイル（`crates/umd-core/src/`） |
+| ------------------------ | ---------------------------------- |
+| 標準プラグイン、糖衣構文 | `standard.rs`                      |
+| 色・サイズ・配置         | `decoration.rs`                    |
+| ブロック構文、リスト     | `syntax/block.rs`                  |
+| インライン構文           | `syntax/inline.rs`                 |
+| テーブル                 | `syntax/table.rs`                  |
+| メディア                 | `media.rs`                         |
+| HTML出力、見出しID、脚注 | `render.rs`                        |
+
+仕様のテストは `crates/umd-core/tests/adr.rs`（ADRのケース番号と対応）。
 
 詳細は `apps/docs/src/ja/guide/architecture.md` の「何をどこで変更するか」セクション参照。
 
 ## プロジェクト規約（簡潔版）
 
-- **パイプライン優先**: ローカル「整理」より処理順序の安定性を重視
-- **コード保護**: 新規正規表現は `protect_code_sections` パターンを回避しない
+- **構文木で扱う**: HTML生成後の文字列置換で直さない
+- **線形時間**: 閉じ位置を毎回先読みせず、対応表を使う
 - **UMD構文**:
-  - ブロック引用: `> ... <` → `<blockquote class="umd-blockquote">`
   - 下線: `__text__` → `<u>`
   - プラグイン出力: `<template class="umd-plugin">` (バックエンド側で実行)
   - Base URL: `ParserOptions.base_url` で opt-in
@@ -57,7 +56,7 @@ frontmatter抽出 → 前処理 → 競合保護 → サニタイズ → comrak�
 cargo build --verbose && cargo test --verbose
 
 # 高速検証
-cargo test --test conflict_resolution
+cargo test --test adr
 cargo test --test rendering_integration
 
 # WASMビルド
