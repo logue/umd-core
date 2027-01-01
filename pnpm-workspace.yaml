@@ -2,10 +2,12 @@ packages:
   - packages/*
   - apps/*
 
+# Do not enforce minimum release age for dependencies.
+# Version selection is delegated to package.json constraints.
 minimumReleaseAge: 0
 
 catalog:
-  rstack: ^0.11.0
+  rstack: ^0.10.3
 
 cargo:
   enabled: true

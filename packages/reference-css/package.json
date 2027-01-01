@@ -15,7 +15,7 @@
     "dev": "rs dev"
   },
   "dependencies": {
-    "@sableclient/twemoji-font": "^1.0.4"
+    "@sableclient/twemoji-font": "^1.1.2"
   },
   "devDependencies": {
     "@rsbuild/plugin-sass": "^2.1.1",
