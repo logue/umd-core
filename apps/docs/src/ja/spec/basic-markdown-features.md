@@ -53,7 +53,7 @@ Output: <h1 id="h1-1">見出し１</h1>
 
 コードブロックの詳細は以下を参照してください。
 
-- [../guide/code-block-extensions.md](../guide/code-block-extensions.md)
+- [コードブロック仕様](code-block-specification.md)
 
 主な機能:
 

@@ -1,11 +1,11 @@
 # AI Coding Assistant Guidelines & Project Stack
 
-This project is a mono-repo template combining a TypeScript frontend/base infrastructure with Rust-based WebAssembly (Wasm) modules. AI assistants must strictly adhere to the following stack definitions, architectural conventions, and agent-skill integrations.
+This repository is a monorepo combining a TypeScript frontend/base infrastructure with Rust-based WebAssembly (Wasm) modules. AI assistants must strictly adhere to the following stack definitions, architectural conventions, and agent-skill integrations.
 
 ## 1. Technology Stack
 
 - **Frontend / Base**: TypeScript
-- **Linter / Formatter (TS-ecosystem)**: Rslint and Prettier
+- **Linter / Formatter (TS-ecosystem)**: Rslint (`rs lint`) and the rstack formatter (`rs fmt`)
 - **Wasm / Backend**: Rust
 - **Wasm Bindings**: wasm-bindgen, serde
 - **Type Generation**: tsify-next (For auto-generating TS types from Rust structs/enums)
@@ -26,8 +26,8 @@ This project is a mono-repo template combining a TypeScript frontend/base infras
 
 ### [TypeScript / JavaScript / JSON]
 
-- **Tool**: `rslint` is used for both linting and formatting.
-- **Workflow**: Automated via **Format on Save** in the editor. No Git hooks (e.g., husky, lint-staged) are used.
+- **Tool**: `rs lint` (Rslint) for linting and `rs fmt` for formatting, both through rstack. `anyl` (annealer) orders HTML and JSX attributes. `pnpm run lint` runs all of them.
+- **Workflow**: Automated via **Format on Save** in the editor. `pnpm install` installs one Git hook through rstack (`rs hooks`): `.rstack/hooks/pre-commit` runs `rs staged`. Do not add other hook tools such as husky or lint-staged.
 - **Strict Rule**: Never suggest adding Prettier configuration files or Prettier-related plugins.
 
 ### [Rust]
@@ -81,15 +81,15 @@ umd-core follows a **3-layer deferred rendering** design. The core principle is:
 
 ### Layer Responsibilities
 
-| Layer                             | Owner     | Responsibility                                                                                                                                            |
-| --------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Layer 1: umd-core (Rust/WASM)** | This repo | Parse CommonMark + UMD standard syntax. Convert plugin syntax into `<template>`/`<data>` placeholder tags. The core has no knowledge of plugin semantics. |
-| **Layer 2: Host application**     | Consumer  | Interpret `<template>`/`<data>` placeholders and expand them into actual HTML/content. Implement domain-specific plugins here.                            |
-| **Layer 3: Frontend**             | Consumer  | Apply CSS classes (`umd-*`), handle client-side interaction and rendering.                                                                                |
+| Layer                             | Owner     | Responsibility                                                                                                                                                                                                                                |
+| --------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Layer 1: umd-core (Rust/WASM)** | This repo | Parse UMD syntax, where Markdown notation is shorthand for standard plugins. Convert standard plugins to HTML and output other plugins as `<template>`/`<data>` placeholder tags. The core has no knowledge of non-standard plugin semantics. |
+| **Layer 2: Host application**     | Consumer  | Interpret `<template>`/`<data>` placeholders and expand them into actual HTML/content. Implement domain-specific plugins here.                                                                                                                |
+| **Layer 3: Frontend**             | Consumer  | Apply CSS classes (`umd-*`), handle client-side interaction and rendering.                                                                                                                                                                    |
 
 ### Decision Criterion: What Belongs in Core
 
-**Include in core**: Syntax that conforms to the CommonMark spec, or inline/block syntax that UMD standardizes across all use cases.
+**Include in core**: Markdown notation kept as shorthand for standard plugins, and inline/block syntax that UMD standardizes across all use cases. CommonMark compatibility is not a goal.
 
 **Host/frontend responsibility**: Domain-specific processing, concrete interpretation of plugin semantics, visual presentation details.
 

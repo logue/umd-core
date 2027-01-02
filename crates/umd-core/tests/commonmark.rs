@@ -1,7 +1,7 @@
-//! CommonMark specification compliance tests
+//! Tests for basic Markdown notation
 //!
-//! This test suite verifies that the parser reasonably complies with CommonMark specification.
-//! Target: 75%+ pass rate
+//! These cases check that common Markdown input produces the expected HTML. Full CommonMark
+//! compatibility is not a goal (see the design decision record, revision 1).
 
 use umd::parser::{ParserOptions, parse_to_html};
 

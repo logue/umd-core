@@ -49,7 +49,7 @@ export default define.doc({
   },
   markdown: {
     shiki: {
-      // Shiki has no UMD grammar; UMD is a superset of Markdown.
+      // Shiki has no UMD grammar. UMD source looks like Markdown, so highlight it as Markdown.
       langs: ['markdown'],
       langAlias: { umd: 'markdown' },
     },

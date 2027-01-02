@@ -1,8 +1,8 @@
 # Universal Markdown (UMD)
 
-A Markdown superset with semantic HTML output and a plugin syntax, written in Rust. It runs as a Rust crate and as WebAssembly.
+A markup language built on a plugin syntax, written in Rust. It runs as a Rust crate and as WebAssembly.
 
-Markdown's inline notation is shorthand for plugin calls: `**text**` means `&strong(){text};`.
+Markdown notation is shorthand for standard plugins: `**text**` means `&strong(){text};`. Documents are written and look like Markdown, but the generated HTML is different, for example in heading anchors. Compatibility with CommonMark output is not a goal.
 
 ## Documentation
 

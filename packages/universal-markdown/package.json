@@ -2,15 +2,15 @@
   "$schema": "https://www.schemastore.org/package.json",
   "name": "universal-markdown",
   "version": "0.2.0",
-  "description": "Universal Markdown - A post-Markdown superset with semantic HTML and extensible syntax",
+  "description": "Universal Markdown - a markup language built on a plugin syntax, with Markdown notation as shorthand for standard plugins",
   "keywords": [
     "markdown",
     "parser",
-    "commonmark",
+    "markup",
     "html",
     "wasm"
   ],
-  "homepage": "https://github.com/logue/umd-core",
+  "homepage": "https://logue.dev/umd-core/",
   "bugs": {
     "url": "https://github.com/logue/umd-core/issues"
   },
